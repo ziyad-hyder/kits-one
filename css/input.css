@@ -213,6 +213,45 @@
         opacity: 0.85;
     }
 
+    .hero-result-card.has-result-teal {
+        background-color: #173541 !important;
+        border-color: var(--accent) !important;
+        color: #EAEFF1 !important;
+    }
+
+    .hero-result-card.has-result-teal .hero-result-title,
+    .hero-result-card.has-result-teal .hero-result-sub {
+        color: #A9C5CE !important;
+    }
+
+    .hero-result-card.has-result-teal .hero-result-value {
+        color: #FFFFFF !important;
+    }
+
+    .hero-result-card.has-result-danger {
+        background-color: #FDF0F0 !important;
+        border-color: #F8CECE !important;
+        color: #A32828 !important;
+    }
+
+    .hero-result-card.has-result-danger .hero-result-title,
+    .hero-result-card.has-result-danger .hero-result-value,
+    .hero-result-card.has-result-danger .hero-result-sub {
+        color: #A32828 !important;
+    }
+
+    .dark-mode .hero-result-card.has-result-danger {
+        background-color: #331A1A !important;
+        border-color: #4C2626 !important;
+        color: #F47C7C !important;
+    }
+
+    .dark-mode .hero-result-card.has-result-danger .hero-result-title,
+    .dark-mode .hero-result-card.has-result-danger .hero-result-value,
+    .dark-mode .hero-result-card.has-result-danger .hero-result-sub {
+        color: #F47C7C !important;
+    }
+
     .scroller-hide::-webkit-scrollbar {
         display: none;
     }

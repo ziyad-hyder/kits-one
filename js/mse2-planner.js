@@ -141,7 +141,7 @@ const Mse2Planner = {
 
         subjectsContainer.innerHTML = '';
         if (resultsSection) resultsSection.classList.add('hidden');
-        if (heroCard) heroCard.classList.remove('has-result');
+        if (heroCard) heroCard.classList.remove('has-result', 'has-result-teal', 'has-result-danger');
         if (globalError) {
             globalError.textContent = '';
             globalError.classList.add('hidden');
@@ -340,7 +340,7 @@ const Mse2Planner = {
 
         if (results.length === 0) {
             if (resultsSection) resultsSection.classList.add('hidden');
-            if (heroCard) heroCard.classList.remove('has-result');
+            if (heroCard) heroCard.classList.remove('has-result', 'has-result-teal', 'has-result-danger');
             if (globalError) {
                 globalError.textContent = rowErrors > 0
                     ? 'Fix the highlighted subject errors above (values must be 0–30).'
@@ -421,7 +421,9 @@ const Mse2Planner = {
             heroSub.textContent = parts.join(' · ');
         }
         if (heroCard) {
-            heroCard.classList.add('has-result');
+            heroCard.classList.toggle('has-result-teal', impossibleCount === 0);
+            heroCard.classList.toggle('has-result', impossibleCount > 0 && achievableCount > 0);
+            heroCard.classList.toggle('has-result-danger', achievableCount === 0);
         }
 
         resultsSection.classList.remove('hidden');
@@ -457,7 +459,7 @@ const Mse2Planner = {
         }
         if (resultsList) resultsList.innerHTML = '';
         if (resultsSection) resultsSection.classList.add('hidden');
-        if (heroCard) heroCard.classList.remove('has-result');
+        if (heroCard) heroCard.classList.remove('has-result', 'has-result-teal', 'has-result-danger');
 
         if (branch && sem && typeof Store !== 'undefined') {
             Store.remove(`mse2_${branch}_${sem}`);
