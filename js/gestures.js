@@ -5,7 +5,7 @@ let touchStartY = 0;
 let touchEndX = 0;
 let touchEndY = 0;
 
-const TAB_ORDER = ['tab-attend', 'tab-ese', 'tab-calc', 'tab-plan', 'tab-conv'];
+const TAB_ORDER = ['tab-attend', 'tab-mse2', 'tab-ese', 'tab-calc', 'tab-plan', 'tab-conv'];
 
 function initGestures() {
     const contentArea = document.querySelector('body'); // Listen on body for better coverage
@@ -50,8 +50,12 @@ function switchTabRelative(direction) {
     const activeTab = document.querySelector('.tab-content:not(.hidden)');
     if (!activeTab) return;
 
+    const effectiveOrder = typeof isTabAvailable === 'function'
+        ? TAB_ORDER.filter(isTabAvailable)
+        : TAB_ORDER;
+
     const currentId = activeTab.id;
-    const currentIndex = TAB_ORDER.indexOf(currentId);
+    const currentIndex = effectiveOrder.indexOf(currentId);
 
     if (currentIndex === -1) return;
 
@@ -59,10 +63,10 @@ function switchTabRelative(direction) {
 
     // Bounds check
     if (newIndex < 0) newIndex = 0; // Clamp start
-    if (newIndex >= TAB_ORDER.length) newIndex = TAB_ORDER.length - 1; // Clamp end
+    if (newIndex >= effectiveOrder.length) newIndex = effectiveOrder.length - 1; // Clamp end
 
     if (newIndex !== currentIndex) {
-        const newTabId = TAB_ORDER[newIndex];
+        const newTabId = effectiveOrder[newIndex];
         switchTab(newTabId);
 
         // Hide hint if it exists

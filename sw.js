@@ -12,6 +12,7 @@ const APP_SHELL = [
   "./js/ese-calculator.js",
   "./js/gestures.js",
   "./js/help.js",
+  "./js/mse2-planner.js",
   "./site.webmanifest",
   "./manifest.json",
   "./favicon.ico",

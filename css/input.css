@@ -360,6 +360,12 @@ td {
     border-color: #4D391C;
 }
 
+.mse2-badge--accent {
+    color: var(--accent);
+    background: var(--pill-bg);
+    border-color: var(--border);
+}
+
 /* Absent Input Subtle Red Outline */
 .att-absent-input {
     color: #A32828 !important;

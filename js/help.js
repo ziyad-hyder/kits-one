@@ -142,6 +142,36 @@ const HelpSystem = {
                 }
             ],
             tip: 'If required ESE marks exceed 100, that grade is mathematically unattainable. Focus on maximizing your Internal Marks (CIE) to lower your ESE burden!'
+        },
+        'tab-mse2': {
+            title: 'How to use MSE-II Planner',
+            icon: '',
+            steps: [
+                {
+                    icon: '1',
+                    text: '<strong>Select your Branch & Semester</strong> from the dropdowns above',
+                    subItems: [
+                        'Theory subjects appear automatically (labs and 1-credit courses are excluded).'
+                    ]
+                },
+                {
+                    icon: '2',
+                    text: 'Enter your <strong>MSE-I marks</strong> from UMS and the <strong>Desired weighted score</strong> (out of 30)',
+                    subItems: [
+                        'Leave both fields empty to skip any subject.',
+                        'This plans the 30-mark MSE component only; Teacher\'s Assessment (10) is separate.'
+                    ]
+                },
+                {
+                    icon: '3',
+                    text: 'Click <strong>Calculate MSE-II Targets</strong>',
+                    subItems: [
+                        'See the exact MSE-II marks needed (out of 30) for each subject.',
+                        'Check whether MSE-I stays 70% or MSE-II replaces MSE-I as your 70% mid.'
+                    ]
+                }
+            ],
+            tip: 'If a target shows "Not possible", the maximum weighted MSE score you can reach is 21 + 0.3 × MSE-I.'
         }
     },
 

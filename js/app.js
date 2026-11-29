@@ -49,11 +49,38 @@ function trackSgpaCalculated(branch, semester, sgpa, regulation) {
     }, 1500);
 }
 
-// Tab Switching Logic
-function switchTab(tabId) {
+// Tab Availability & Switching Logic
+function isTabAvailable(tabId) {
+    if (tabId === 'tab-mse2') return currentRegulation === 'URR26';
+    return TAB_ORDER.includes(tabId);
+}
+
+function syncTabsToRegulation() {
+    const mse2Btn = document.getElementById('tab-btn-mse2');
+    const available = isTabAvailable('tab-mse2');
+    if (mse2Btn) mse2Btn.classList.toggle('hidden', !available);
+
+    const mse2Panel = document.getElementById('tab-mse2');
     const currentActive = document.querySelector('.tab-content:not(.hidden)');
-    const currentIndex = currentActive ? TAB_ORDER.indexOf(currentActive.id) : 0;
-    const newIndex = TAB_ORDER.indexOf(tabId);
+    if (!available) {
+        if (currentActive && currentActive.id === 'tab-mse2') {
+            switchTab('tab-attend');
+        } else if (mse2Panel) {
+            mse2Panel.classList.add('hidden');
+        }
+    }
+}
+
+function switchTab(tabId) {
+    if (!isTabAvailable(tabId)) {
+        tabId = 'tab-attend';
+    }
+
+    const effectiveOrder = TAB_ORDER.filter(isTabAvailable);
+    const currentActive = document.querySelector('.tab-content:not(.hidden)');
+    const rawCurrentIndex = currentActive ? effectiveOrder.indexOf(currentActive.id) : 0;
+    const currentIndex = rawCurrentIndex === -1 ? 0 : rawCurrentIndex;
+    const newIndex = effectiveOrder.indexOf(tabId);
 
     const direction = newIndex > currentIndex ? 'right' : 'left';
     const animClass = direction === 'right' ? 'animate-slide-right' : 'animate-slide-left';
@@ -75,6 +102,10 @@ function switchTab(tabId) {
     const activeBtn = document.querySelector(`[onclick="switchTab('${tabId}')"]`);
     if (activeBtn) activeBtn.classList.add('active');
 
+    if (tabId === 'tab-ese' && typeof EseCalculator !== 'undefined' && typeof EseCalculator.prefillFromMse2 === 'function') {
+        EseCalculator.prefillFromMse2(branchSelect.value, semesterSelect.value);
+    }
+
     if (typeof HelpSystem !== 'undefined' && HelpSystem.content[tabId]) {
         setTimeout(() => HelpSystem.show(tabId), 300);
     }
@@ -82,14 +113,6 @@ function switchTab(tabId) {
 
 // Regulation Management State & Logic
 let currentRegulation = Store.get('selectedRegulation') || 'URR24-R25';
-
-function onRegulationChange(val) {
-    Store.set('selectedRegulation', val);
-    // Note: trackEvent is intentionally NOT called here.
-    // The init() addEventListener below fires on the same element and handles
-    // tracking + the 150ms-delayed reload to give the GA4 beacon time to flush.
-    window.location.reload();
-}
 
 function populateBranches() {
     const savedBranch = Store.get(`lastBranch_${currentRegulation}`) || Store.get('lastBranch');
@@ -131,6 +154,7 @@ function populateBranches() {
 
     if (typeof renderAttendanceTable === 'function') renderAttendanceTable();
     if (typeof EseCalculator !== 'undefined') EseCalculator.render();
+    if (typeof Mse2Planner !== 'undefined') Mse2Planner.render();
 }
 
 // Initialization
@@ -147,13 +171,17 @@ function init() {
         regSelect.value = currentRegulation;
         regSelect.addEventListener('change', (e) => {
             const newReg = e.target.value;
+            currentRegulation = newReg;
             Store.set('selectedRegulation', newReg);
+            syncTabsToRegulation();
             // GA4 - track regulation change; delay reload 150ms so the beacon
             // has time to flush before the page navigates.
             trackEvent('regulation_changed', { regulation: newReg });
             setTimeout(() => window.location.reload(), 150);
         });
     }
+
+    syncTabsToRegulation();
 
     const regTitleDisplay = document.getElementById('regulation-title-display');
     if (regTitleDisplay && window.REGULATIONS && window.REGULATIONS[currentRegulation]) {
@@ -184,6 +212,7 @@ function init() {
 
         if (typeof renderAttendanceTable === 'function') renderAttendanceTable();
         if (typeof EseCalculator !== 'undefined') EseCalculator.render();
+        if (typeof Mse2Planner !== 'undefined') Mse2Planner.render();
     };
 
     branchSelect.addEventListener('change', onBranchChange);
@@ -197,6 +226,7 @@ function init() {
         renderCourses();
         if (typeof renderAttendanceTable === 'function') renderAttendanceTable();
         if (typeof EseCalculator !== 'undefined') EseCalculator.render();
+        if (typeof Mse2Planner !== 'undefined') Mse2Planner.render();
     });
 
     // Initialize Gestures

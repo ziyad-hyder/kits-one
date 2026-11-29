@@ -23,6 +23,7 @@ KITS One is a complete academic companion designed to take the guesswork out of 
 
 - **Smart Bunk Buffer:** Track your attendance and know exactly how many classes you can safely skip (or need to attend) to stay above 75%, plus a quick "next N classes" preview.
 - **Attendance Autofill:** Paste your UMS attendance table and auto-fill Held/Absent values instantly. Manual entry still supported.
+- **MSE-II Planner (URR26):** Enter your MSE-I marks and desired weighted MSE score (out of 30) for theory subjects to find the exact MSE-II marks needed and see whether MSE-I or MSE-II counts as 70%.
 - **ESE Target Planner:** Enter your CIE internals (out of 150 for URR24-R25 theory, or MSE-I/MSE-II/TA for URR26 theory, plus lab internals), pick your dream grade, and get the exact ESE marks you need.
 - **Export as Image:** Tap "Export as Image" at the bottom of the ESE Planner to download a PNG of your target scores - ready to share to your class WhatsApp group.
 - **Accurate SGPA Calculator:** Follows strict KITSW grading rules - F-grade credits are excluded from both the numerator and denominator. Supports all 10 branches: CSE, CSM, CSD, CSN, CSO, ECE, EEE, ME, IT, ECI.

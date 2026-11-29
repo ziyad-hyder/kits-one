@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KITS One • Academic Companion</title>
     <meta name="description"
-        content="Free academic companion for KITSW students. Calculate SGPA, track attendance with the Bunk Buffer, plan your ESE targets, and convert CGPA - accurate for both URR24-R25 and URR26 regulations.">
+        content="Free academic companion for KITSW students. Calculate SGPA, track attendance with the Bunk Buffer, plan URR26 MSE-II and ESE targets, and convert CGPA - accurate for both URR24-R25 and URR26 regulations.">
     <meta name="keywords"
         content="KITSW SGPA calculator, KITSW attendance calculator, KITS One, URR24 CGPA converter, KITSW bunk buffer, KITSW ESE target calculator">
     <link rel="canonical" href="https://ziyadhyder.dev/kits-one/">
@@ -121,10 +121,18 @@
         },
         {
           "@type": "Question",
+          "name": "How does the URR26 MSE-II Planner work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Under URR26, theory CIE uses 0.7 × best mid + 0.3 × other mid (out of 30) plus Teacher's Assessment (10). Enter your MSE-I marks and desired weighted MSE score (0–30) for each theory subject; the planner tells you the exact MSE-II marks needed and whether MSE-I or MSE-II counts for 70%."
+          }
+        },
+        {
+          "@type": "Question",
           "name": "What is the difference between URR24-R25 and URR26, and how do I switch?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "URR24-R25: Theory uses 150 CIE + 100 ESE (250 total). Labs use 150 CIE + 60 Lab Internal + 40 Lab External + 100 ESE (350 total). URR26: All subjects use 40 CIE + 60 ESE (100 total). Theory CIE is weighted across MSE-I, MSE-II, and Teacher's Assessment. To switch: use the regulation dropdown in the top-right header, right next to the dark mode toggle. Your choice saves locally and the subjects, credits, and ESE rules all reload automatically. Not sure which one? 2024 or 2025 batch is URR24-R25. 2026 batch is URR26."
+            "text": "URR24-R25: Theory uses 150 CIE + 100 ESE (250 total). Labs use 150 CIE + 60 Lab Internal + 40 Lab External + 100 ESE (350 total). URR26: All subjects use 40 CIE + 60 ESE (100 total). Theory CIE is weighted across MSE-I, MSE-II, and Teacher's Assessment, and selecting URR26 also unlocks the MSE-II Planner tab. To switch: use the regulation dropdown in the top-right header, right next to the dark mode toggle. Your choice saves locally and the subjects, credits, and ESE rules all reload automatically. Not sure which one? 2024 or 2025 batch is URR24-R25. 2026 batch is URR26."
           }
         },
         {
@@ -184,7 +192,7 @@
 
         <div class="flex items-center gap-2">
             <!-- Regulation Selection -->
-            <select id="regulation-select" onchange="onRegulationChange(this.value)" aria-label="Select Regulation"
+            <select id="regulation-select" aria-label="Select Regulation"
                 class="py-1.5 px-2.5 theme-surface theme-border border rounded-lg text-xs md:text-sm font-medium theme-text focus-ring-accent outline-none transition cursor-pointer">
                 <option value="URR24-R25">URR24-R25</option>
                 <option value="URR26">URR26</option>
@@ -216,6 +224,9 @@
             <button onclick="switchTab('tab-attend')"
                 class="tab-btn active flex-1 py-3 px-4 text-sm font-medium whitespace-nowrap text-center">Bunk
                 Buffer</button>
+            <button id="tab-btn-mse2" data-tab="tab-mse2" onclick="switchTab('tab-mse2')"
+                class="tab-btn hidden flex-1 py-3 px-4 text-sm font-medium whitespace-nowrap text-center">MSE-II
+                Planner</button>
             <button onclick="switchTab('tab-ese')"
                 class="tab-btn flex-1 py-3 px-4 text-sm font-medium whitespace-nowrap text-center">ESE Planner</button>
             <button onclick="switchTab('tab-calc')"
@@ -321,7 +332,50 @@
                 </div>
             </div>
 
-            <!-- Tool 2: ESE Target Calculator -->
+            <!-- Tool 2: MSE-II Planner (URR26 Only) -->
+            <div id="tab-mse2" class="tab-content hidden space-y-4 animate-fade-in">
+                <div class="text-center mb-2">
+                    <h3 class="font-semibold text-lg theme-heading">MSE-II Target Calculator</h3>
+                    <p class="text-xs theme-muted mt-0.5">Calculate required MSE-II marks (30-mark MSE component only; TA is separate)</p>
+                </div>
+                <!-- Empty State -->
+                <div id="mse2-empty-state" class="theme-card text-center p-6 rounded-xl border theme-border">
+                    <p class="theme-muted text-sm font-normal">Select Branch and Semester to load subjects</p>
+                </div>
+                <!-- No Theory Subjects State -->
+                <div id="mse2-no-theory" class="hidden theme-card text-center p-6 rounded-xl border theme-border">
+                    <p class="theme-muted text-sm font-normal">No theory subjects with MSE exams in this semester.</p>
+                </div>
+                <!-- Form Container -->
+                <div id="mse2-form-container" class="hidden space-y-4">
+                    <div id="mse2-subjects" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                    <div id="mse2-global-error"
+                        class="hidden att-badge--danger border rounded-xl p-3 text-xs font-medium text-center"></div>
+                    <div class="flex gap-3">
+                        <button type="button" onclick="Mse2Planner.calculate()"
+                            class="btn-primary flex-1 py-3 text-sm">
+                            Calculate MSE-II Targets
+                        </button>
+                        <button type="button" onclick="Mse2Planner.reset()"
+                            class="btn-secondary px-5 py-3 text-sm">
+                            Reset
+                        </button>
+                    </div>
+                </div>
+                <!-- Results Section -->
+                <div id="mse2-results" class="hidden space-y-3">
+                    <div id="mse2-hero-card" class="hero-result-card p-5 text-center flex flex-col justify-center">
+                        <p class="hero-result-title text-xs font-medium uppercase tracking-wider mb-1 theme-muted">
+                            MSE-II Targets Summary</p>
+                        <h2 id="mse2-hero-value" class="hero-result-value text-3xl md:text-4xl font-semibold">0 / 0 Achievable</h2>
+                        <p id="mse2-hero-sub" class="hero-result-sub text-xs theme-muted mt-1"></p>
+                    </div>
+                    <div id="mse2-results-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+                    <p class="text-xs text-center theme-muted">Note: Covers the 30-mark MSE component only (0.7 × best + 0.3 × other). Teacher's Assessment (10) is separate.</p>
+                </div>
+            </div>
+
+            <!-- Tool 3: ESE Target Calculator -->
             <div id="tab-ese" class="tab-content hidden space-y-4 animate-fade-in">
                 <div class="text-center mb-2">
                     <h3 class="font-semibold text-lg theme-heading">ESE Target Calculator</h3>
@@ -620,6 +674,38 @@
                 </div>
             </details>
 
+            <!-- Q4b: MSE-II Planner (URR26) -->
+            <details class="faq-item theme-card border theme-border rounded-xl overflow-hidden">
+                <summary class="faq-summary flex items-center justify-between gap-3 p-4 cursor-pointer text-sm font-medium theme-text select-none">
+                    <span>How does the URR26 MSE-II Planner work?</span>
+                    <svg class="faq-chevron w-4 h-4 flex-shrink-0 theme-muted transition-transform duration-150" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </summary>
+                <div class="px-4 pb-4 pt-3 space-y-2.5 border-t theme-border">
+                    <div class="help-step">
+                        <span class="help-step-icon">1</span>
+                        <div class="help-step-content">
+                            <p><strong>Switch regulation to URR26</strong> and choose your Branch &amp; Semester</p>
+                            <p class="help-step-tip">The MSE-II Planner tab appears automatically for URR26 and shows theory subjects only.</p>
+                        </div>
+                    </div>
+                    <div class="help-step">
+                        <span class="help-step-icon">2</span>
+                        <div class="help-step-content">
+                            <p><strong>Enter your MSE-I marks</strong> and your <strong>Desired weighted score</strong> (out of 30)</p>
+                            <ul class="help-sub-items">
+                                <li>Weighted formula: 0.7 × best mid + 0.3 × other mid (max 30).</li>
+                                <li>See the required MSE-II marks and whether MSE-I or MSE-II becomes your 70% mid.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="help-tip-box">
+                        <strong>Note:</strong> This plans the 30-mark MSE component only — Teacher's Assessment (10 marks) is separate.
+                    </div>
+                </div>
+            </details>
+
             <!-- Q5: URR24 vs URR26 -->
             <details class="faq-item theme-card border theme-border rounded-xl overflow-hidden">
                 <summary class="faq-summary flex items-center justify-between gap-3 p-4 cursor-pointer text-sm font-medium theme-text select-none">
@@ -634,7 +720,7 @@
                             <p>Two regulations, two completely different marking schemes:</p>
                             <ul class="help-sub-items">
                                 <li><strong>URR24-R25</strong> — Theory: 150 CIE + 100 ESE (250 total). Labs: 150 CIE + 60 Lab Int + 40 Lab Ext + 100 ESE (350 total).</li>
-                                <li><strong>URR26</strong> — All subjects: 40 CIE + 60 ESE (100 total). Theory CIE is weighted across MSE-I, MSE-II, and TA.</li>
+                                <li><strong>URR26</strong> — All subjects: 40 CIE + 60 ESE (100 total). Theory CIE is weighted across MSE-I, MSE-II, and TA, and unlocks the <strong>MSE-II Planner</strong> tab.</li>
                             </ul>
                         </div>
                     </div>
@@ -839,6 +925,7 @@
     <script src="js/gestures.js"></script>
     <script src="js/calculator.js"></script>
     <script src="js/ese-calculator.js"></script>
+    <script src="js/mse2-planner.js"></script>
     <script src="js/help.js"></script>
     <script src="js/app.js"></script>
     <script src="js/attendance.js"></script>
