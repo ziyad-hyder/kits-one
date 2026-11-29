@@ -12,7 +12,7 @@ const EseCalculator = {
         { value: 8, label: "8 (B)", minPercent: 70 },
         { value: 7, label: "7 (C)", minPercent: 60 },
         { value: 6, label: "6 (D)", minPercent: 50 },
-        { value: 5, label: "5 (P)", minPercent: 40 }, //how the fuck did i make this mistake
+        { value: 5, label: "5 (P)", minPercent: 40 },
         { value: 0, label: "0 (F)", minPercent: 0 }
     ],
 
@@ -159,8 +159,9 @@ const EseCalculator = {
             }
         });
 
-        // Restore saved inputs from localStorage
+        // Restore saved inputs from localStorage, then prefill untouched MSE-I from MSE-II Planner
         this.restoreInputs(branch, sem);
+        this.prefillFromMse2(branch, sem);
 
         // Show/hide section headers
         const mainHeader = document.getElementById('ese-main-header');
@@ -216,7 +217,7 @@ const EseCalculator = {
         return `
             <div>
                 <label for="${id}" class="block text-xs font-medium theme-muted mb-1">${label} (${max})</label>
-                <input type="number" id="${id}" name="${id}" value="0" min="0" max="${max}" required
+                <input type="number" id="${id}" name="${id}" value="0" min="0" max="${max}" step="any" required
                     onblur="this.value = Math.max(0, Math.min(${max}, this.value || 0))"
                     class="theme-input w-full p-1.5 border theme-border rounded-lg text-xs font-medium text-center focus-ring-accent outline-none transition">
             </div>
@@ -277,13 +278,16 @@ const EseCalculator = {
 
                 const fieldValues = {};
                 rules.cieFields(category).forEach(f => {
-                    const raw = parseInt(document.getElementById(`${subId}_${f.id}`)?.value) || 0;
+                    const raw = parseFloat(document.getElementById(`${subId}_${f.id}`)?.value) || 0;
                     fieldValues[f.id] = Math.min(Math.max(raw, 0), f.max);
                 });
 
+                const EPS = 1e-9;
                 const currentMarks = rules.computeCIE(category, fieldValues);
                 const requiredTotal = this.calculateRequiredMarks(totalMarks, desiredGP);
                 const eseNeeded = requiredTotal - currentMarks;
+                const eseNeededDisplay = Math.ceil(eseNeeded - EPS);
+                const surplusDisplay = Math.max(0, Math.ceil(Math.abs(eseNeeded) - EPS));
 
                 let resultText = '';
                 let resultColor = '';
@@ -293,19 +297,19 @@ const EseCalculator = {
                     resultText = 'F Grade selected';
                     resultColor = 'theme-muted';
                     summaryText = `<span>${course.n}:</span> F Grade selected - no ESE target.`;
-                } else if (eseNeeded <= 0) {
-                    resultText = `Target already achieved (surplus: ${Math.abs(eseNeeded)})`;
+                } else if (eseNeeded <= EPS) {
+                    resultText = `Target already achieved (surplus: ${surplusDisplay})`;
                     resultColor = 'text-emerald-600 dark:text-emerald-400';
                     summaryText = `<span>${course.n}:</span> Already achieved ${desiredGP} GP target.`;
-                } else if (eseNeeded > eseMax) {
-                    resultText = `Needs ${eseNeeded} in ESE (not possible)`;
+                } else if (eseNeededDisplay > eseMax) {
+                    resultText = `Needs ${eseNeededDisplay} in ESE (not possible)`;
                     resultColor = 'text-rose-600 dark:text-rose-400';
-                    summaryText = `<span>${course.n}:</span> ${desiredGP} GP not possible (needs ${eseNeeded} in ESE).`;
-                    allGrades[index] = 0; // Override to F for SGPA calc
+                    summaryText = `<span>${course.n}:</span> ${desiredGP} GP not possible (needs ${eseNeededDisplay} in ESE).`;
+                    allGrades[allGrades.length - 1] = 0; // Override to F for SGPA calc
                 } else {
-                    resultText = `Need ${eseNeeded} in ESE`;
+                    resultText = `Need ${eseNeededDisplay} in ESE`;
                     resultColor = 'text-amber-600 dark:text-amber-400';
-                    summaryText = `<span>${course.n}:</span> Need <strong>${eseNeeded}</strong> in ESE for ${desiredGP} GP.`;
+                    summaryText = `<span>${course.n}:</span> Need <strong>${eseNeededDisplay}</strong> in ESE for ${desiredGP} GP.`;
                 }
 
                 if (resultEl) {
@@ -390,6 +394,56 @@ const EseCalculator = {
         } catch (e) {
             // Ignore corrupted data
         }
+    },
+
+    /**
+     * Prefills untouched MSE-I inputs under URR26 from saved MSE-II Planner marks.
+     */
+    prefillFromMse2(branch, sem) {
+        if (typeof currentRegulation !== 'undefined' && currentRegulation !== 'URR26') return;
+        if (!branch || !sem || typeof Store === 'undefined') return;
+
+        const savedMse2 = Store.get(`mse2_${branch}_${sem}`);
+        if (!savedMse2) return;
+
+        let mse2Data;
+        try {
+            mse2Data = JSON.parse(savedMse2);
+        } catch (e) {
+            return;
+        }
+
+        let eseData = {};
+        const savedEse = Store.get(`ese_${branch}_${sem}`);
+        if (savedEse) {
+            try {
+                eseData = JSON.parse(savedEse);
+            } catch (e) {
+                // Ignore corrupted data
+            }
+        }
+
+        const courseData = window.COURSE_DATA || (window.REGULATIONS && window.REGULATIONS[currentRegulation] ? window.REGULATIONS[currentRegulation].COURSE_DATA : {});
+        const courses = courseData[branch]?.[sem];
+        if (!courses) return;
+
+        const usedKeys = new Set();
+        courses.forEach((course, index) => {
+            if (this.getSubjectCategory(course) !== 'theory') return;
+            const rawCode = (course.code || '').replace(/[^a-zA-Z0-9_-]/g, '');
+            const key = rawCode && !usedKeys.has(rawCode) ? rawCode : `${rawCode || 'sub'}_${index}`;
+            usedKeys.add(key);
+
+            const m1Val = mse2Data[`mse2_${key}_m1`];
+            if (m1Val === undefined || m1Val === '') return;
+
+            const inputId = `ese_sub${index}_mse1`;
+            const eseInput = document.getElementById(inputId);
+            const existingEse = eseData[inputId];
+            if (eseInput && (existingEse === undefined || existingEse === '' || existingEse === '0') && (eseInput.value === '' || eseInput.value === '0')) {
+                eseInput.value = m1Val;
+            }
+        });
     },
 
     /**

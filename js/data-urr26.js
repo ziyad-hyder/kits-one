@@ -15,7 +15,7 @@ const GRADE_POINTS_URR26 = {
     "B": 8,
     "C": 7,
     "D": 6,
-    "P": 5, //same mistake, ziyad doesn't seem to learn from his mistakes
+    "P": 5,
     "F": 0,
     "M": 0
 };
