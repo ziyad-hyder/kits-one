@@ -38,3 +38,24 @@ for (const [reg, { COURSE_DATA, BRANCH_MAPPING }] of Object.entries(app.REGULATI
         }
     });
 }
+
+test('major projects are left out of the MSE-II Planner', () => {
+    const { app: a } = loadApp({ regulation: 'URR26' });
+    for (const [branch, sems] of Object.entries(a.COURSE_DATA)) {
+        for (const sem of Object.keys(sems)) {
+            const names = a.Mse2Planner.getTheoryCourses(branch, sem).map(t => t.course.n);
+            assert.ok(!names.some(n => /Major Project/.test(n)), `${branch} ${sem}`);
+        }
+    }
+});
+
+test('course lists have no holes and lab names are typed as labs', () => {
+    for (const { COURSE_DATA } of Object.values(app.REGULATIONS)) {
+        for (const sems of Object.values(COURSE_DATA)) {
+            for (const courses of Object.values(sems)) {
+                assert.equal(Object.keys(courses).length, courses.length);
+                courses.filter(c => /PSD Lab/.test(c.n)).forEach(c => assert.equal(c.type, 'lab', c.code));
+            }
+        }
+    }
+});

@@ -15,8 +15,8 @@ const HelpSystem = {
                     icon: '1',
                     text: '<strong>Select your Branch & Semester</strong>',
                     subItems: [
-                        'This selection applies to all features during this session.',
-                        'You don\'t need to select it again unless you refresh the page.'
+                        'This selection applies to all features.',
+                        'You only need to do it once. Your choice is saved on this device.'
                     ]
                 }
             ],
@@ -123,9 +123,8 @@ const HelpSystem = {
                     icon: '2',
                     text: 'Enter your marks for each subject:',
                     subItems: [
-                        '<strong>CIE Total</strong>: From UMS "Total (out of 150)" column',
-                        '<strong>Lab Internal</strong>: From UMS (for lab subjects only)',
-                        '<strong>Lab External</strong>: Your expected lab external marks'
+                        '<strong>URR24-R25</strong>: CIE Total from the UMS "Total (out of 150)" column. Labs also need Lab Internal and your expected Lab External.',
+                        '<strong>URR26</strong>: MSE-I, MSE-II and Teacher\'s Assessment. Labs need the Lab CIE.'
                     ]
                 },
                 {
@@ -136,12 +135,12 @@ const HelpSystem = {
                     icon: '4',
                     text: 'Click <strong>Calculate ESE Targets</strong>',
                     subItems: [
-                        'You\'ll see the required ESE marks for each subject',
+                        'You\'ll see the required ESE marks for each subject, never below the pass minimum',
                         'An estimated SGPA based on your desired grades'
                     ]
                 }
             ],
-            tip: 'If required ESE marks exceed 100, that grade is mathematically unattainable. Focus on maximizing your Internal Marks (CIE) to lower your ESE burden!'
+            tip: 'The ESE is out of 100 in URR24-R25 (40 to pass) and out of 60 in URR26 (24 to pass). If you need more than the maximum, that grade is out of reach. Focus on maximizing your Internal Marks (CIE) to lower your ESE burden!'
         },
         'tab-mse2': {
             title: 'How to use MSE-II Planner',
@@ -203,21 +202,16 @@ const HelpSystem = {
         // Don't show if already dismissed (unless forced via ? button)
         if (!forceShow && !this.shouldShow(featureId)) return;
 
-        const overlay = document.getElementById('help-modal-overlay');
-        const modal = document.getElementById('help-modal');
-        if (!overlay || !modal) return;
-
-        // Build modal content
-        modal.innerHTML = this.buildModalHTML(featureId, helpContent);
-
-        // Show overlay with animation
-        overlay.classList.remove('hidden');
-        requestAnimationFrame(() => {
-            overlay.classList.add('help-visible');
+        this.openModal(this.buildModalHTML(featureId, helpContent), () => {
+            const checkbox = document.getElementById('help-dismiss-checkbox');
+            if (checkbox && checkbox.checked) this.dismiss(featureId);
         });
+    },
 
-        // Attach event listeners
-        this.attachEvents(featureId);
+    // For delayed help: skip it if the user has moved to another tab or a pop-up is already open
+    showIfActive(tabId) {
+        const activeTab = document.querySelector('.tab-content:not(.hidden)');
+        if (activeTab && activeTab.id === tabId && !this.isOpen) this.show(tabId);
     },
 
     // Show global step first, then feature help
@@ -227,29 +221,92 @@ const HelpSystem = {
             this.globalShownThisSession = true;
             this.show('global', false);
             // After global is closed, show feature help
-            this.pendingFeatureHelp = featureId;
+            this.showFeatureAfterGlobal = true;
         } else {
             this.show(featureId, forceShow);
         }
     },
 
-    pendingFeatureHelp: null,
+    showFeatureAfterGlobal: false,
+
+    isOpen: false,
+    onClose: null,
+    hideTimer: null,
+    returnFocusTo: null,
+
+    /**
+     * Opens the shared pop-up with the given HTML. Any element with
+     * data-modal-close closes it. onClose runs once, just before it closes.
+     */
+    openModal(html, onClose = null) {
+        const overlay = document.getElementById('help-modal-overlay');
+        const modal = document.getElementById('help-modal');
+        if (!overlay || !modal) return;
+
+        clearTimeout(this.hideTimer);
+        if (!this.isOpen) this.returnFocusTo = document.activeElement;
+        this.isOpen = true;
+        this.onClose = onClose;
+
+        modal.innerHTML = html;
+        modal.scrollTop = 0;
+        overlay.classList.remove('hidden');
+        requestAnimationFrame(() => {
+            if (this.isOpen) overlay.classList.add('help-visible');
+        });
+        modal.focus({ preventScroll: true });
+    },
 
     // Close the modal
     close() {
         const overlay = document.getElementById('help-modal-overlay');
-        if (!overlay) return;
+        if (!overlay || !this.isOpen) return;
+
+        if (this.onClose) this.onClose();
+        this.onClose = null;
+        this.isOpen = false;
 
         overlay.classList.remove('help-visible');
-        setTimeout(() => {
+        if (this.returnFocusTo) this.returnFocusTo.focus({ preventScroll: true });
+        this.hideTimer = setTimeout(() => {
             overlay.classList.add('hidden');
-            // If there's pending feature help after global step, show it
-            if (this.pendingFeatureHelp) {
-                const featureId = this.pendingFeatureHelp;
-                this.pendingFeatureHelp = null;
-                setTimeout(() => this.show(featureId), 200);
+            // After the global step, show help for whichever tab is open now
+            if (this.showFeatureAfterGlobal) {
+                this.showFeatureAfterGlobal = false;
+                const activeTab = document.querySelector('.tab-content:not(.hidden)');
+                if (activeTab) setTimeout(() => this.showIfActive(activeTab.id), 200);
             }
         }, 200);
+    },
+
+    // Bound once in init(): the pop-up element is reused, only its content changes
+    bindModalEvents() {
+        const overlay = document.getElementById('help-modal-overlay');
+        const modal = document.getElementById('help-modal');
+        if (!overlay || !modal) return;
+
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay || e.target.closest('[data-modal-close]')) this.close();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (!this.isOpen) return;
+            if (e.key === 'Escape') return this.close();
+            if (e.key !== 'Tab') return;
+
+            // Keep keyboard focus inside the pop-up
+            const items = [...modal.querySelectorAll('a[href], button, input')];
+            const first = items[0];
+            const last = items[items.length - 1];
+            const active = document.activeElement;
+            if (e.shiftKey && (active === first || active === modal)) {
+                e.preventDefault();
+                last.focus();
+            } else if (!e.shiftKey && active === last) {
+                e.preventDefault();
+                first.focus();
+            }
+        });
     },
 
     // Build modal HTML content
@@ -278,8 +335,8 @@ const HelpSystem = {
         return `
             <div class="help-modal-header">
                 ${content.icon ? `<span class="help-modal-icon">${content.icon}</span>` : ''}
-                <h3 class="help-modal-title">${content.title}</h3>
-                <button id="help-close-btn" class="help-close-btn" aria-label="Close">
+                <h3 id="help-modal-title" class="help-modal-title">${content.title}</h3>
+                <button id="help-close-btn" data-modal-close class="help-close-btn" aria-label="Close">
                     <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
@@ -298,47 +355,15 @@ const HelpSystem = {
                     <input type="checkbox" id="help-dismiss-checkbox" class="help-dismiss-checkbox">
                     <span>Don't show this again</span>
                 </label>
-                <button id="help-got-it-btn" class="btn-primary py-2 px-5 text-sm">Got it</button>
+                <button id="help-got-it-btn" data-modal-close class="btn-primary py-2 px-5 text-sm">Got it</button>
             </div>
         `;
     },
 
-    // Attach event listeners to modal
-    attachEvents(featureId) {
-        const overlay = document.getElementById('help-modal-overlay');
-        const closeBtn = document.getElementById('help-close-btn');
-        const gotItBtn = document.getElementById('help-got-it-btn');
-        const dismissCheckbox = document.getElementById('help-dismiss-checkbox');
-
-        const handleClose = () => {
-            if (dismissCheckbox && dismissCheckbox.checked) {
-                this.dismiss(featureId);
-            }
-            this.close();
-        };
-
-        if (closeBtn) closeBtn.addEventListener('click', handleClose);
-        if (gotItBtn) gotItBtn.addEventListener('click', handleClose);
-
-        // Close on overlay click (outside modal)
-        if (overlay) {
-            overlay.addEventListener('click', (e) => {
-                if (e.target === overlay) handleClose();
-            });
-        }
-
-        // Close on Escape key
-        const escHandler = (e) => {
-            if (e.key === 'Escape') {
-                handleClose();
-                document.removeEventListener('keydown', escHandler);
-            }
-        };
-        document.addEventListener('keydown', escHandler);
-    },
-
     // Initialize - attach FAB button listener
     init() {
+        this.bindModalEvents();
+
         const fab = document.getElementById('help-fab');
         if (fab) {
             fab.addEventListener('click', () => {

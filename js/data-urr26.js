@@ -7,6 +7,7 @@
  * - code: Course Code (string)
  * - c: Credits (number)
  * - type: "theory" | "lab" (optional string, defaults to "theory")
+ * - noMse: true for projects: no MSE exams and no separate lab classes (optional)
  */
 
 const GRADE_POINTS_URR26 = {
@@ -118,14 +119,14 @@ const COURSE_DATA_URR26 = {
             { n: "DL", code: "U26CS704", c: 3 },
             { n: "Blockchain", code: "U26CS705", c: 3 },
             { n: "Internship", code: "U26CS706", c: 1, type: "lab" },
-            { n: "Major Project-I", code: "U26CS707", c: 4 }
+            { n: "Major Project-I", code: "U26CS707", c: 4, noMse: true }
         ],
 
         "Sem 8": [
             { n: "M-Elective-III", code: "U26OE801XX", c: 3 },
             { n: "P-Elective-III", code: "U26CS802", c: 3 },
             { n: "P-Elective-IV", code: "U26CS803", c: 3 },
-            { n: "Major Project-II", code: "U26CS804", c: 6 }
+            { n: "Major Project-II", code: "U26CS804", c: 6, noMse: true }
         ]
     },
     "CSM": {
@@ -206,14 +207,14 @@ const COURSE_DATA_URR26 = {
             { n: "CC", code: "U26AI704", c: 3 },
             { n: "EH", code: "U26AI705", c: 3 },
             { n: "Internship", code: "U26AI706", c: 1, type: "lab" },
-            { n: "Major Project-I", code: "U26AI707", c: 4 }
+            { n: "Major Project-I", code: "U26AI707", c: 4, noMse: true }
         ],
 
         "Sem 8": [
             { n: "M-Elective-III", code: "U26OE801YYX", c: 3 },
             { n: "P-Elective-III", code: "U26AI802X", c: 3 },
             { n: "P-Elective-IV", code: "U26AI803X", c: 3 },
-            { n: "Major Project-II", code: "U26AI804", c: 6 }
+            { n: "Major Project-II", code: "U26AI804", c: 6, noMse: true }
         ]
     },
     "ME": {
@@ -284,13 +285,13 @@ const COURSE_DATA_URR26 = {
             { n: "Additive MFG", code: "U26ME704", c: 3 },
             { n: "P & OM", code: "U26ME705", c: 3 },
             { n: "Internship", code: "U26ME706", c: 1 },
-            { n: "Major Project-I", code: "U26ME707", c: 4 }
+            { n: "Major Project-I", code: "U26ME707", c: 4, noMse: true }
         ],
         "Sem 8": [
             { n: "M-Elective-III", code: "U26OE801YYX", c: 3 },
             { n: "P-Elective-III", code: "U26ME802", c: 3 },
             { n: "P-Elective-IV", code: "U26ME803", c: 3 },
-            { n: "Major Project-II", code: "U26ME804", c: 6 }
+            { n: "Major Project-II", code: "U26ME804", c: 6, noMse: true }
         ]
     },
     "CSD": {
@@ -368,14 +369,14 @@ const COURSE_DATA_URR26 = {
             { n: "CC", code: "U26DS704", c: 3 },
             { n: "EH", code: "U26DS705", c: 3 },
             { n: "Internship", code: "U26DS706", c: 1, type: "lab" },
-            { n: "Major Project-I", code: "U26DS707", c: 4 }
+            { n: "Major Project-I", code: "U26DS707", c: 4, noMse: true }
         ],
 
         "Sem 8": [
             { n: "M-Elective-III", code: "U26OE801YYX", c: 3 },
             { n: "P-Elective-III", code: "U26DS802X", c: 3 },
             { n: "P-Elective-IV", code: "U26DS803X", c: 3 },
-            { n: "Major Project-II", code: "U26DS804", c: 6 }
+            { n: "Major Project-II", code: "U26DS804", c: 6, noMse: true }
         ]
     },
     "CSN": {
@@ -453,14 +454,14 @@ const COURSE_DATA_URR26 = {
             { n: "CASE", code: "U26CN703", c: 4 },
             { n: "DCN", code: "U26CN704", c: 4 },
             { n: "Internship", code: "U26CN705", c: 1, type: "lab" },
-            { n: "Major Project-I", code: "U26CN706", c: 4 }
+            { n: "Major Project-I", code: "U26CN706", c: 4, noMse: true }
         ],
 
         "Sem 8": [
             { n: "M-Elective-III", code: "U26OE801YYX", c: 3 },
             { n: "P-Elective-III", code: "U26CN802", c: 3 },
             { n: "P-Elective-IV", code: "U26CN803", c: 3 },
-            { n: "Major Project-II", code: "U26CN804", c: 6 }
+            { n: "Major Project-II", code: "U26CN804", c: 6, noMse: true }
         ]
     },
     "CSO": {
@@ -536,14 +537,14 @@ const COURSE_DATA_URR26 = {
             { n: "PSIoT", code: "U26IN704", c: 3 },
             { n: "CPS", code: "U26IN705", c: 3 },
             { n: "Internship", code: "U26IN706", c: 1, type: "lab" },
-            { n: "Major Project-I", code: "U26IN707", c: 4 }
+            { n: "Major Project-I", code: "U26IN707", c: 4, noMse: true }
         ],
 
         "Sem 8": [
             { n: "M-Elective-III", code: "U26OE801YYX", c: 3 },
             { n: "P-Elective-III", code: "U26IN802", c: 3 },
             { n: "P-Elective-IV", code: "U26IN803", c: 3 },
-            { n: "Major Project-II", code: "U26IN804", c: 6 }
+            { n: "Major Project-II", code: "U26IN804", c: 6, noMse: true }
         ]
 
     },
@@ -616,13 +617,13 @@ const COURSE_DATA_URR26 = {
             { n: "MOFC", code: "U26EC704", c: 3 },
             { n: "WMC", code: "U26EC705", c: 3 },
             { n: "Internship", code: "U26EC706", c: 1 },
-            { n: "Major Project-I", code: "U26EC707", c: 4 }
+            { n: "Major Project-I", code: "U26EC707", c: 4, noMse: true }
         ],
         "Sem 8": [
             { n: "M-Elective-III", code: "U26OE801YYX", c: 3 },
             { n: "P-Elective-III", code: "U26EC802", c: 3 },
             { n: "P-Elective-IV", code: "U26EC803", c: 3 },
-            { n: "Major Project-II", code: "U26EC804", c: 6 }
+            { n: "Major Project-II", code: "U26EC804", c: 6, noMse: true }
         ]
     },
     "EEE": {
@@ -646,7 +647,7 @@ const COURSE_DATA_URR26 = {
             { n: "ECRW", code: "U26MH205", c: 2 },
             { n: "Sports & Yoga", code: "U26VA206", c: 1 },
             { n: "EGCAD", code: "U26ME207", c: 1 },
-            { n: "PSD Lab-1", code: "U26SE208", c: 1 }
+            { n: "PSD Lab-1", code: "U26SE208", c: 1, type: "lab" }
         ],
         "Sem 3": [
             { n: "AM", code: "U26MH301G", c: 3 },
@@ -655,7 +656,7 @@ const COURSE_DATA_URR26 = {
             { n: "DCMT", code: "U26EE304", c: 3 },
             { n: "OOP Through Java", code: "U26EE305", c: 4 },
             { n: "QALR", code: "U26VA306A", c: 2 },
-            { n: "PSD Lab-2", code: "U26SE307", c: 1 }
+            { n: "PSD Lab-2", code: "U26SE307", c: 1, type: "lab" }
         ],
         "Sem 4": [
             { n: "CSE", code: "U26EE401", c: 4 },
@@ -664,7 +665,7 @@ const COURSE_DATA_URR26 = {
             { n: "PSGD", code: "U26EE404", c: 3 },
             { n: "PP", code: "U26EE405", c: 4 },
             { n: "SIS", code: "U26VA406B", c: 1 },
-            { n: "PSD Lab-3", code: "U26SE407", c: 1 }
+            { n: "PSD Lab-3", code: "U26SE407", c: 1, type: "lab" }
         ],
         "Sem 5": [
             { n: "M-Elective 1", code: "U26OE501YYX", c: 3 },
@@ -673,7 +674,7 @@ const COURSE_DATA_URR26 = {
             { n: "AI & ML", code: "U26EE504", c: 4 },
             { n: "S&E Basket", code: "U26ST505X", c: 3 },
             { n: "EITK", code: "U26IK506A", c: 2 },
-            { n: "PSD Lab-4", code: "U26SE507", c: 1 },
+            { n: "PSD Lab-4", code: "U26SE507", c: 1, type: "lab" },
             { n: "Tech. English", code: "U26MH508", c: 1 },
             { n: "Seminar", code: "U26EE509", c: 1 }
         ],
@@ -694,13 +695,13 @@ const COURSE_DATA_URR26 = {
             { n: "UEE", code: "U26EE704", c: 3 },
             { n: "EV", code: "U26EE705", c: 3 },
             { n: "Internship", code: "U26EE706", c: 1 },
-            { n: "Major Project-I", code: "U26EE707", c: 4 }
+            { n: "Major Project-I", code: "U26EE707", c: 4, noMse: true }
         ],
         "Sem 8": [
             { n: "M-Elective-III", code: "U26OE801YYX", c: 3 },
             { n: "P-Elective-III", code: "U26EE802", c: 3 },
             { n: "P-Elective-IV", code: "U26EE803", c: 3 },
-            { n: "Major Project-II", code: "U26EE804", c: 6 }
+            { n: "Major Project-II", code: "U26EE804", c: 6, noMse: true }
         ]
     },
     "IT": {
@@ -781,13 +782,13 @@ const COURSE_DATA_URR26 = {
             { n: "BDA", code: "U26IT704", c: 3 },
             { n: "ST & QA", code: "U26IT705", c: 3 },
             { n: "Internship", code: "U26IT706", c: 1 },
-            { n: "Major Project-I", code: "U26IT707", c: 4 }
+            { n: "Major Project-I", code: "U26IT707", c: 4, noMse: true }
         ],
         "Sem 8": [
             { n: "M-Elective-III", code: "U26OE801YYX", c: 3 },
             { n: "P-Elective-III", code: "U26IT802X", c: 3 },
             { n: "P-Elective-IV", code: "U26IT803X", c: 3 },
-            { n: "Major Project-II", code: "U26IT804", c: 6 }
+            { n: "Major Project-II", code: "U26IT804", c: 6, noMse: true }
         ]
     },
     "ECI": {
@@ -857,13 +858,13 @@ const COURSE_DATA_URR26 = {
             { n: "S&FOC", code: "U26CI704", c: 3 },
             { n: "DC&N", code: "U26CI705", c: 3 },
             { n: "Internship", code: "U26CI706", c: 1 },
-            { n: "Major Project-I", code: "U26CI707", c: 4 }
+            { n: "Major Project-I", code: "U26CI707", c: 4, noMse: true }
         ],
         "Sem 8": [
             { n: "M-Elective-III", code: "U26OE801YYX", c: 3 },
             { n: "P-Elective-III", code: "U26CI802", c: 3 },
             { n: "P-Elective-IV", code: "U26CI803", c: 3 },
-            { n: "Major Project-II", code: "U26CI804", c: 6 }
+            { n: "Major Project-II", code: "U26CI804", c: 6, noMse: true }
         ]
     },
 };

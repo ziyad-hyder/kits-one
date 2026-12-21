@@ -10,7 +10,7 @@
         --border: #D6DCDD;
         --text: #152730;
         --heading: #152730;
-        --muted: #6D8993;
+        --muted: #56717B;
         --muted-light: #8DA7B0;
         --input-bg: #FFFFFF;
         --input-text: #374C53;
@@ -28,7 +28,7 @@
         --table-border: #E0E5E6;
         --row-hover-bg: #F0F4F5;
         --result-bg: #FFFFFF;
-        --result-text: #6D8993;
+        --result-text: #56717B;
     }
 
     .dark-mode {
@@ -38,7 +38,7 @@
         --border: #244552;
         --text: #EAEFF1;
         --heading: #EAEFF1;
-        --muted: #5F8695;
+        --muted: #86A6B1;
         --muted-light: #7E9FA9;
         --input-bg: #17303B;
         --input-text: #C4D5DA;
@@ -56,7 +56,7 @@
         --table-border: #244552;
         --row-hover-bg: #1C3642;
         --result-bg: #17303B;
-        --result-text: #5F8695;
+        --result-text: #86A6B1;
     }
 
     body {
@@ -435,6 +435,15 @@ input[type=number] {
     -moz-appearance: textfield;
 }
 
+/* iOS zooms the page when a focused field has text smaller than 16px */
+@media (max-width: 767px) {
+    input:not([type=checkbox]),
+    select:not(#regulation-select), /* reloads the page on change, and must fit the header */
+    textarea {
+        font-size: 16px !important;
+    }
+}
+
 /* Help Modal System */
 #help-modal-overlay.help-visible {
     opacity: 1;
@@ -442,6 +451,10 @@ input[type=number] {
 
 #help-modal-overlay.help-visible .help-modal {
     transform: scale(1);
+}
+
+.help-modal:focus {
+    outline: none;
 }
 
 .help-modal {

@@ -77,7 +77,7 @@ function generateSubjects(branch, sem) {
             return;
         }
 
-        if (credits === 4) {
+        if (credits === 4 && !c.noMse) {
             /*
              * Extended subject object with:
              * -code: official course identifier (e.g., U24CS402)
@@ -245,11 +245,11 @@ function renderAttendanceTable() {
                 ${escapeAttr(s.name)}${extraNote(s, i)}
             </td>
             <td class="p-3 text-center">
-                <input type="number" min="0" data-idx="${i}" data-code="${s.code || ''}" data-type="${s.type || ''}" data-field="held" value="${s.held}" 
+                <input type="number" min="0" data-idx="${i}" data-code="${s.code || ''}" data-type="${s.type || ''}" data-field="held" value="${s.held}" aria-label="${escapeAttr(s.name)}: held"
                     class="w-16 p-1.5 text-center theme-input border theme-border rounded-lg font-medium focus-ring-accent outline-none transition text-sm">
             </td>
             <td class="p-3 text-center">
-                <input type="number" min="0" data-idx="${i}" data-code="${s.code || ''}" data-type="${s.type || ''}" data-field="absent" value="${s.absent}" 
+                <input type="number" min="0" data-idx="${i}" data-code="${s.code || ''}" data-type="${s.type || ''}" data-field="absent" value="${s.absent}" aria-label="${escapeAttr(s.name)}: absent"
                     class="w-16 p-1.5 text-center theme-input border theme-border rounded-lg font-medium att-absent-input focus-ring-accent outline-none transition text-sm">
             </td>
             <td class="p-3 text-right">
@@ -269,8 +269,8 @@ function renderAttendanceTable() {
                     
                     <div class="grid grid-cols-2 gap-2.5">
                         <div>
-                            <label class="block text-xs font-medium theme-muted uppercase mb-1">Held</label>
-                            <input type="number"
+                            <label for="att-m-held-${i}" class="block text-xs font-medium theme-muted uppercase mb-1">Held</label>
+                            <input type="number" id="att-m-held-${i}"
                                 inputmode="numeric"
                                 pattern="[0-9]*"
                                 min="0"
@@ -282,8 +282,8 @@ function renderAttendanceTable() {
                                 class="theme-input w-full p-2 text-center border theme-border rounded-lg font-medium focus-ring-accent outline-none text-base">
                         </div>
                         <div>
-                            <label class="block text-xs font-medium theme-muted uppercase mb-1">Absent</label>
-                            <input type="number"
+                            <label for="att-m-absent-${i}" class="block text-xs font-medium theme-muted uppercase mb-1">Absent</label>
+                            <input type="number" id="att-m-absent-${i}"
                                 inputmode="numeric"
                                 pattern="[0-9]*"
                                 min="0"
@@ -559,20 +559,16 @@ function matchUms(parsed, rows) {
 }
 
 /**
- * Attendance Modal - reuses help-modal overlay
+ * Attendance Modal - shares the help modal (see HelpSystem.openModal)
  */
 function showAttendanceModal(title, bodyHTML, type = 'success') {
-    const overlay = document.getElementById('help-modal-overlay');
-    const modal = document.getElementById('help-modal');
-    if (!overlay || !modal) { alert(bodyHTML); return; }
-
     const icon = { success: '✓', warning: '!', error: '✕' }[type] || '';
 
-    modal.innerHTML = `
+    HelpSystem.openModal(`
         <div class="help-modal-header">
             ${icon ? `<span class="help-step-icon">${icon}</span>` : ''}
-            <h3 class="help-modal-title">${title}</h3>
-            <button id="att-modal-close" class="help-close-btn" aria-label="Close">
+            <h3 id="help-modal-title" class="help-modal-title">${title}</h3>
+            <button id="att-modal-close" data-modal-close class="help-close-btn" aria-label="Close">
                 <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                 </svg>
@@ -583,24 +579,9 @@ function showAttendanceModal(title, bodyHTML, type = 'success') {
         </div>
         <div class="help-modal-footer">
             <span></span>
-            <button id="att-modal-ok" class="btn-primary py-2 px-6 text-sm">Got it</button>
+            <button id="att-modal-ok" data-modal-close class="btn-primary py-2 px-6 text-sm">Got it</button>
         </div>
-    `;
-
-    overlay.classList.remove('hidden');
-    requestAnimationFrame(() => overlay.classList.add('help-visible'));
-
-    const closeModal = () => {
-        overlay.classList.remove('help-visible');
-        setTimeout(() => overlay.classList.add('hidden'), 150);
-    };
-
-    document.getElementById('att-modal-close').addEventListener('click', closeModal);
-    document.getElementById('att-modal-ok').addEventListener('click', closeModal);
-    overlay.addEventListener('click', (e) => { if (e.target === overlay) closeModal(); }, { once: true });
-
-    const escHandler = (e) => { if (e.key === 'Escape') { closeModal(); document.removeEventListener('keydown', escHandler); } };
-    document.addEventListener('keydown', escHandler);
+    `);
 }
 
 function parseUmsAttendance() {

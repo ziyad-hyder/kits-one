@@ -21,3 +21,17 @@ test('every local file index.html loads is precached for offline use', () => {
 test('the deploy workflow still finds its version placeholder', () => {
     assert.equal(read('sw.js').split('__BUILD_ID__').length, 2);
 });
+
+test('visible FAQ and its JSON-LD copy have the same questions', () => {
+    const html = read('index.html');
+    const blocks = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(m => JSON.parse(m[1]));
+    const faq = blocks.find(b => b['@type'] === 'FAQPage').mainEntity.map(q => q.name);
+    const visible = [...html.matchAll(/<summary[\s\S]*?<span>([\s\S]*?)<\/span>/g)].map(m => m[1].trim());
+    assert.deepEqual(visible, faq);
+});
+
+test('version numbers match', () => {
+    const { version } = JSON.parse(read('package.json'));
+    assert.ok(read('index.html').includes(`>v${version}<`));
+    assert.ok(read('sw.js').includes(`v${version}-__BUILD_ID__`));
+});

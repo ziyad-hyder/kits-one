@@ -110,3 +110,11 @@ test('UMS: a lab-typed subject matches a line that does not say lab', () => {
 test('UMS: junk and incomplete lines are ignored', () => {
     assert.equal(Object.keys(app.parseUmsText('hello\n12 random words\n3 U24CS301 Name - - -')).length, 0);
 });
+
+test('projects are one attendance row, and saved split rows are carried over', () => {
+    const fresh = plain(app.generateSubjects('CSE', 'Sem 7')).filter(r => /Project/.test(r.name));
+    assert.deepEqual(fresh.map(r => r.name), ['Major Project-I']);
+    const old = [row('Major Project-I Theory', 'U24CS709', 'theory', 10, 1), row('Major Project-I Lab', 'U24CS709', 'lab', 6, 2)];
+    const out = plain(app.mergeAttendance(old, fresh));
+    assert.deepEqual(out.map(r => [r.name, r.held, r.absent]), [['Major Project-I', 10, 1], ['Major Project-I Lab', 6, 2]]);
+});

@@ -108,7 +108,7 @@
           "name": "How do I convert CGPA to percentage and to US 4.0 for MS applications?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Percentage (URR-24 rule 17.4a): (CGPA − 0.50) × 10. Example: 8.50 CGPA = 80.0%. US 4.0 scale (for MS abroad applications): (CGPA ÷ 10) × 4. Example: 8.50 CGPA = 3.40 / 4.0. Note: These are the official KITSW formulas. Some foreign universities use their own conversion tables — check with the institution before you apply."
+            "text": "Percentage (URR-24 rule 17.4a): (CGPA − 0.50) × 10. Example: 8.50 CGPA = 80.0%. US 4.0 scale (for MS abroad applications): (CGPA ÷ 10) × 4. Example: 8.50 CGPA = 3.40 / 4.0. Note: The percentage formula is the official KITSW one. The 4.0 value is a simple proportional conversion, not an official one. Many foreign universities use their own conversion tables — check with the institution before you apply."
           }
         },
         {
@@ -116,7 +116,7 @@
           "name": "How does the ESE planner work, and what do I need in the endsem for a target grade?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Step 1 — Enter your CIE marks for each subject. URR24-R25 theory: CIE Total out of 150. URR24-R25 lab: CIE + Lab Internal (60) + Lab External (40). URR26 theory: MSE-I, MSE-II, Teacher's Assessment — weighted as 0.7 × best + 0.3 × other + TA. Step 2 — Pick a target grade: S = 90%, A = 80%, B = 70%, C = 60%, D = 50%, P = 40%. The tool tells you exactly how many marks you need in the ESE. If the required score is higher than the max (100 for theory, 60 for labs), it flags that grade as not possible — lower the target, not your self-worth."
+            "text": "Step 1 — Enter your CIE marks for each subject. URR24-R25 theory: CIE Total out of 150. URR24-R25 lab: CIE + Lab Internal (60) + Lab External (40). URR26 theory: MSE-I, MSE-II, Teacher's Assessment — weighted as 0.7 × best + 0.3 × other + TA. Step 2 — Pick a target grade: S = 90%, A = 80%, B = 70%, C = 60%, D = 50%, P = 40%. The tool tells you exactly how many marks you need in the ESE. You also need at least 40% in the ESE itself to pass, so the tool never shows less than that: 40 out of 100 in URR24-R25, 24 out of 60 in URR26. If the required score is higher than the maximum, it flags that grade as not possible — lower the target, not your self-worth."
           }
         },
         {
@@ -148,7 +148,7 @@
           "name": "Is my data stored anywhere, and is there a login?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "No login. No account. No ads. Your data never leaves your device. Branch, semester, theme, attendance counts, and ESE inputs stay in localStorage on your device only. Anonymous usage events such as which tool you used and dark mode on or off go to Google Analytics 4."
+            "text": "No login. No account. No ads. What you type is saved in your browser on this device: branch, semester, theme, attendance, and marks. Anonymous usage data goes to Google Analytics 4: which tools you use, regulation, branch, semester, and results such as SGPA, attendance % and bunks available. We never ask for your name or roll number, and subject-wise attendance and marks are never sent."
           }
         },
         {
@@ -181,6 +181,12 @@
 </head>
 
 <body class="theme-bg min-h-screen p-4 lg:p-8">
+    <!-- Apply the saved theme before anything is drawn -->
+    <script>
+        try {
+            if (localStorage.getItem('theme') === 'dark') document.body.classList.add('dark-mode');
+        } catch (e) { /* storage blocked: stay on light */ }
+    </script>
 
     <!-- Header -->
     <header class="max-w-4xl mx-auto mb-6 flex items-center justify-between gap-4">
@@ -220,7 +226,7 @@
     <div class="max-w-4xl mx-auto theme-surface rounded-2xl border theme-border overflow-hidden">
 
         <!-- Tabs -->
-        <div class="flex border-b theme-border overflow-x-auto scroller-hide">
+        <div id="tab-bar" class="flex border-b theme-border overflow-x-auto scroller-hide">
             <button onclick="switchTab('tab-attend')"
                 class="tab-btn active flex-1 py-3 px-4 text-sm font-medium whitespace-nowrap text-center">Bunk
                 Buffer</button>
@@ -245,14 +251,14 @@
             <!-- Branch and Semester Controls -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">
                 <div>
-                    <label class="block text-xs font-medium theme-muted uppercase mb-1">Branch</label>
+                    <label for="branch-select" class="block text-xs font-medium theme-muted uppercase mb-1">Branch</label>
                     <select id="branch-select"
                         class="theme-input w-full p-2.5 rounded-lg border theme-border text-sm font-normal focus-ring-accent outline-none transition cursor-pointer">
                         <option value="">Select Branch</option>
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs font-medium theme-muted uppercase mb-1">Semester</label>
+                    <label for="semester-select" class="block text-xs font-medium theme-muted uppercase mb-1">Semester</label>
                     <select id="semester-select" disabled
                         class="theme-input w-full p-2.5 rounded-lg border theme-border text-sm font-normal focus-ring-accent outline-none transition disabled:opacity-50 cursor-pointer">
                         <option value="">Select Semester</option>
@@ -287,7 +293,7 @@
 
                 <!-- UMS Auto-Fill Section -->
                 <div class="theme-card p-4 rounded-xl border theme-border">
-                    <textarea id="ums-paste" rows="4"
+                    <textarea id="ums-paste" aria-label="Paste UMS attendance report" rows="4"
                         placeholder="Quick mode: Paste your copied UMS attendance report here to auto-fill Held & Absent. Manual editing available below."
                         class="theme-input w-full border theme-border rounded-lg text-sm font-normal resize-none focus-ring-accent p-3 outline-none transition"></textarea>
                     <button onclick="parseUmsAttendance()" class="mt-2.5 w-full py-2.5 btn-primary text-sm">
@@ -317,7 +323,7 @@
                     class="theme-card p-3.5 rounded-xl border theme-border flex flex-col md:flex-row items-center justify-between gap-3">
                     <div class="flex items-center gap-2.5 w-full md:w-auto">
                         <span class="text-xs font-medium theme-muted uppercase whitespace-nowrap">If next</span>
-                        <input type="number" id="att-future-input" placeholder="0" min="0"
+                        <input type="number" id="att-future-input" aria-label="Number of upcoming classes" placeholder="0" min="0"
                             class="theme-input w-16 p-1.5 border theme-border rounded-lg text-sm font-medium text-center outline-none focus-ring-accent">
                         <span class="theme-muted text-xs whitespace-nowrap">classes are held?</span>
                     </div>
@@ -475,22 +481,22 @@
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-medium theme-muted uppercase mb-1">Current CGPA</label>
+                        <label for="current-cgpa" class="block text-xs font-medium theme-muted uppercase mb-1">Current CGPA</label>
                         <input type="number" id="current-cgpa" placeholder="e.g. 7.50" step="0.01"
                             class="theme-input w-full p-2.5 border theme-border rounded-lg text-sm font-normal focus-ring-accent outline-none">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium theme-muted uppercase mb-1">Current Credits</label>
+                        <label for="current-credits" class="block text-xs font-medium theme-muted uppercase mb-1">Current Credits</label>
                         <input type="number" id="current-credits" placeholder="e.g. 60"
                             class="theme-input w-full p-2.5 border theme-border rounded-lg text-sm font-normal focus-ring-accent outline-none">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium theme-muted uppercase mb-1">Target CGPA</label>
+                        <label for="target-cgpa" class="block text-xs font-medium theme-muted uppercase mb-1">Target CGPA</label>
                         <input type="number" id="target-cgpa" placeholder="e.g. 8.00" step="0.01"
                             class="theme-input w-full p-2.5 border theme-border rounded-lg text-sm font-normal focus-ring-accent outline-none">
                     </div>
                     <div>
-                        <label class="block text-xs font-medium theme-muted uppercase mb-1">Next Sem Credits</label>
+                        <label for="next-credits" class="block text-xs font-medium theme-muted uppercase mb-1">Next Sem Credits</label>
                         <input type="number" id="next-credits" placeholder="e.g. 24"
                             class="theme-input w-full p-2.5 border theme-border rounded-lg text-sm font-normal focus-ring-accent outline-none">
                     </div>
@@ -515,7 +521,7 @@
                 </div>
                 <div class="flex gap-3 items-end theme-card p-4 rounded-xl border theme-border">
                     <div class="flex-1">
-                        <label class="block text-xs font-medium theme-muted uppercase mb-1">Enter SGPA / CGPA</label>
+                        <label for="converter-input" class="block text-xs font-medium theme-muted uppercase mb-1">Enter SGPA / CGPA</label>
                         <input type="number" id="converter-input" step="0.01" max="10" placeholder="e.g. 8.75"
                             class="theme-input w-full p-2.5 border theme-border rounded-lg text-base font-semibold text-center focus-ring-accent outline-none">
                     </div>
@@ -634,7 +640,7 @@
                         </div>
                     </div>
                     <div class="help-tip-box">
-                        <strong>Note:</strong> These are the official KITSW formulas. Some foreign universities use their own conversion tables — check with the institution before you apply.
+                        <strong>Note:</strong> The percentage formula is the official KITSW one. The 4.0 value is a simple proportional conversion, not an official one. Many foreign universities use their own conversion tables — check with the institution before you apply.
                     </div>
                 </div>
             </details>
@@ -666,11 +672,12 @@
                             <ul class="help-sub-items">
                                 <li>S = 90% · A = 80% · B = 70% · C = 60% · D = 50% · P = 40%</li>
                                 <li>It tells you exactly how many marks you need in the ESE.</li>
+                                <li>You need at least 40% in the ESE itself to pass, so it never shows less than that: 40 out of 100 in URR24-R25, 24 out of 60 in URR26.</li>
                             </ul>
                         </div>
                     </div>
                     <div class="help-tip-box">
-                        <strong>Stop the blind panic before externals.</strong> If the required ESE score is higher than the max (100 for theory, 60 for labs), it flags that grade as not possible — lower the target, not your self-worth.
+                        <strong>Stop the blind panic before externals.</strong> If the required ESE score is higher than the maximum, it flags that grade as not possible — lower the target, not your self-worth.
                     </div>
                 </div>
             </details>
@@ -781,10 +788,11 @@
                 <div class="px-4 pb-4 pt-3 space-y-2.5 border-t theme-border">
                     <div class="help-step help-step-no-icon">
                         <div class="help-step-content">
-                            <p>No login. No account. No ads. Your data never leaves your device.</p>
+                            <p>No login. No account. No ads.</p>
                             <ul class="help-sub-items">
-                                <li>Branch, semester, theme, attendance counts, ESE inputs → <strong>localStorage on your device only</strong></li>
-                                <li>Anonymous usage events (which tool you used, dark mode on/off) → Google Analytics 4</li>
+                                <li><strong>Saved in your browser on this device:</strong> branch, semester, theme, attendance, and marks</li>
+                                <li><strong>Sent anonymously to Google Analytics 4:</strong> which tools you use, regulation, branch, semester, and results such as SGPA, attendance % and bunks available</li>
+                                <li><strong>Never sent:</strong> subject-wise attendance and marks. We never ask for your name or roll number.</li>
                             </ul>
                         </div>
                     </div>
@@ -883,7 +891,7 @@
         <p>Built by <a target="_blank" href="https://github.com/ziyad-hyder"
                 class="text-accent font-medium hover:underline">Ziyad Hyder</a></p>
         <p class="mt-1">Not affiliated with KITS Administration</p>
-        <p class="mt-1 font-mono">v4.0.0</p>
+        <p class="mt-1 font-mono">v4.0.1</p>
     </footer>
 
     <!-- Swipe Hint (Mobile Only) -->
@@ -895,7 +903,7 @@
     <!-- Help Modal Overlay -->
     <div id="help-modal-overlay"
         class="hidden fixed inset-0 bg-black/40 backdrop-blur-xs z-[200] flex items-center justify-center p-4 transition-opacity duration-150 opacity-0">
-        <div id="help-modal"
+        <div id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-modal-title" tabindex="-1"
             class="help-modal w-full max-w-md theme-surface rounded-xl border theme-border overflow-hidden transform transition-all duration-150 scale-95">
             <!-- Dynamic content injected by JS -->
         </div>
@@ -910,7 +918,7 @@
 
     <!-- Offline Ready / Install Banner (One-time, dismissible) -->
     <div id="install-banner"
-        class="hidden fixed bottom-4 left-4 right-4 md:left-auto md:right-6 md:max-w-sm theme-card border theme-border rounded-xl p-4 flex items-start gap-3 z-50">
+        class="hidden fixed bottom-4 left-4 right-4 md:left-auto md:right-6 md:max-w-sm theme-card border theme-border rounded-xl p-4 flex items-start gap-3 z-[160]">
         <svg class="w-5 h-5 flex-shrink-0 mt-0.5 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
         </svg>
@@ -941,14 +949,15 @@
 
             const BANNER_KEY = "kits-one-install-banner-dismissed";
             navigator.serviceWorker.ready.then(() => {
-                if (!localStorage.getItem(BANNER_KEY)) {
+                const isInstalled = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+                if (!isInstalled && !Store.get(BANNER_KEY)) {
                     const banner = document.getElementById("install-banner");
                     if (banner) banner.classList.remove("hidden");
                 }
             });
 
             document.getElementById("install-banner-dismiss")?.addEventListener("click", () => {
-                localStorage.setItem(BANNER_KEY, "1");
+                Store.set(BANNER_KEY, "1");
                 document.getElementById("install-banner")?.classList.add("hidden");
                 // GA4 - track install banner / offline toast dismissed
                 if (typeof trackEvent === 'function') trackEvent('pwa_prompt_dismissed');

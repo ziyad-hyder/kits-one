@@ -100,14 +100,20 @@ function switchTab(tabId) {
     target.classList.add(animClass);
 
     const activeBtn = document.querySelector(`[onclick="switchTab('${tabId}')"]`);
-    if (activeBtn) activeBtn.classList.add('active');
+    if (activeBtn) {
+        activeBtn.classList.add('active');
+        // Keep the active tab visible. Scrolls the bar only, never the page.
+        const bar = document.getElementById('tab-bar');
+        const offset = activeBtn.getBoundingClientRect().left - bar.getBoundingClientRect().left;
+        bar.scrollBy({ left: offset - (bar.clientWidth - activeBtn.offsetWidth) / 2, behavior: 'smooth' });
+    }
 
     if (tabId === 'tab-ese' && typeof EseCalculator !== 'undefined' && typeof EseCalculator.prefillFromMse2 === 'function') {
         EseCalculator.prefillFromMse2(branchSelect.value, semesterSelect.value);
     }
 
     if (typeof HelpSystem !== 'undefined' && HelpSystem.content[tabId]) {
-        setTimeout(() => HelpSystem.show(tabId), 300);
+        setTimeout(() => HelpSystem.showIfActive(tabId), 300);
     }
 }
 
@@ -253,11 +259,8 @@ function init() {
         moonIcon.classList.toggle('hidden', isDark);
     }
 
-    // Load saved theme
-    if (Store.get('theme') === 'dark') {
-        document.body.classList.add('dark-mode');
-        updateThemeIcons(true);
-    }
+    // The saved theme is applied by the inline script at the top of <body>
+    updateThemeIcons(document.body.classList.contains('dark-mode'));
 
     themeBtn.addEventListener('click', toggleDarkMode);
 
@@ -292,7 +295,7 @@ function renderCourses() {
             <td class="p-3 text-center text-sm font-medium theme-muted hidden md:table-cell">${course.c}</td>
             <td class="p-3 max-w-[130px]">
                 <select class="grade-input theme-input w-full p-2 border theme-border rounded-lg text-sm font-normal focus-ring-accent outline-none transition cursor-pointer" 
-                        data-credits="${course.c}" onchange="calculateResults()">
+                        data-credits="${course.c}" aria-label="${course.n}: grade" onchange="calculateResults()">
                     <option value="" selected disabled>Grade</option>
                     ${Object.keys(gradePoints).filter(g => g !== 'M').map(g => `<option value="${gradePoints[g]}">${g} (${gradePoints[g]})</option>`).join('')}
                 </select>

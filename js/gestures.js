@@ -4,6 +4,10 @@ let touchStartX = 0;
 let touchStartY = 0;
 let touchEndX = 0;
 let touchEndY = 0;
+let ignoreSwipe = false;
+
+// Horizontal drags here mean something else: scrolling the tab bar, moving a cursor, using the pop-up
+const NO_SWIPE_AREAS = '#tab-bar, input, select, textarea, #help-modal-overlay';
 
 const TAB_ORDER = ['tab-attend', 'tab-mse2', 'tab-ese', 'tab-calc', 'tab-plan', 'tab-conv'];
 
@@ -11,11 +15,13 @@ function initGestures() {
     const contentArea = document.querySelector('body'); // Listen on body for better coverage
 
     contentArea.addEventListener('touchstart', (e) => {
+        ignoreSwipe = e.touches.length > 1 || Boolean(e.target.closest(NO_SWIPE_AREAS));
         touchStartX = e.changedTouches[0].screenX;
         touchStartY = e.changedTouches[0].screenY;
     }, { passive: true });
 
     contentArea.addEventListener('touchend', (e) => {
+        if (ignoreSwipe) return;
         touchEndX = e.changedTouches[0].screenX;
         touchEndY = e.changedTouches[0].screenY;
         handleSwipe();

@@ -52,7 +52,9 @@ Once installed, the app works offline after the first load.
 
 ## Privacy
 
-No login. No ads. Your selections and attendance stay on your device, with anonymous usage analytics only (Google Analytics 4).
+No login. No ads. Your selections, attendance, and marks are saved in your browser on your device.
+
+Anonymous usage data goes to Google Analytics 4: which tools you use, regulation, branch, semester, and results such as SGPA, attendance % and bunks available. Subject-wise attendance and marks are never sent, and the app never asks for your name or roll number.
 
 
 ## Contributors
