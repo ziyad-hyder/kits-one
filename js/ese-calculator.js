@@ -26,27 +26,27 @@ const EseCalculator = {
      */
     eseRules: {
         'URR24-R25': {
-            totals: { theory: 250, lab: 350 },
-            cieMax: { theory: 150, lab: 250 }, // 150 CIE + 60 labint + 40 labext
-            eseMin: { theory: 40, lab: 40 }, // Pass minimum: 40% of the ESE
+            // Separate labs are 60 internal + 40 external = 100. The 350-mark
+            // scheme in the rules is only for 4-credit lab integrated courses.
+            totals: { theory: 250, lab: 100 },
+            cieMax: { theory: 150, lab: 60 },
+            eseMin: { theory: 40, lab: 16 }, // Pass minimum: 40% of the ESE
+            eseName: { theory: 'ESE', lab: 'Lab External' },
             cieFields(category) {
-                const fields = [{ id: 'cie', label: 'CIE Total', max: 150 }];
                 if (category === 'lab') {
-                    fields.push(
-                        { id: 'labint', label: 'Lab Internal', max: 60 },
-                        { id: 'labext', label: 'Lab External (Exp.)', max: 40 }
-                    );
+                    return [{ id: 'labint', label: 'Lab Internal', max: 60 }];
                 }
-                return fields;
+                return [{ id: 'cie', label: 'CIE Total', max: 150 }];
             },
             computeCIE(category, v) {
-                return (v.cie || 0) + (v.labint || 0) + (v.labext || 0);
+                return (category === 'lab' ? v.labint : v.cie) || 0;
             }
         },
         'URR26': {
             totals: { theory: 100, lab: 100 },
             cieMax: { theory: 40, lab: 40 }, // (0.7*30 + 0.3*30) + 10 = 40, not 30+30+10=70
             eseMin: { theory: 24, lab: 24 }, // Pass minimum: 40% of the ESE
+            eseName: { theory: 'ESE', lab: 'ESE' },
             cieFields(category) {
                 if (category === 'lab') {
                     return [{ id: 'cie', label: 'Lab CIE', max: 40 }];
@@ -133,6 +133,7 @@ const EseCalculator = {
         const { grade } = this.getGradeThresholds().find(g => g.value === desiredGP);
         const eseMax = this.getEseMax(category);
         const eseMin = this.getRules().eseMin[category];
+        const exam = this.getRules().eseName[category];
         const requiredTotal = this.calculateRequiredMarks(this.getTotalMarks(category), desiredGP);
         // Round up: ESE marks are whole numbers. EPS absorbs floating-point noise in the CIE.
         const targetNeed = Math.ceil(requiredTotal - currentMarks - 1e-9);
@@ -141,9 +142,9 @@ const EseCalculator = {
             return {
                 status: 'impossible',
                 need: targetNeed,
-                resultText: `Needs ${targetNeed} in ESE (not possible)`,
+                resultText: `Needs ${targetNeed} in ${exam} (not possible)`,
                 resultColor: 'text-rose-600 dark:text-rose-400',
-                summary: `${grade} grade not possible (needs ${targetNeed} in ESE).`
+                summary: `${grade} grade not possible (needs ${targetNeed} in ${exam}).`
             };
         }
 
@@ -154,18 +155,18 @@ const EseCalculator = {
             return {
                 status: 'minimum',
                 need: eseMin,
-                resultText: `Need ${eseMin} in ESE (pass minimum)`,
+                resultText: `Need ${eseMin} in ${exam} (pass minimum)`,
                 resultColor: 'text-emerald-600 dark:text-emerald-400',
-                summary: `Need <strong>${eseMin}</strong> in ESE (pass minimum). ${reason}`
+                summary: `Need <strong>${eseMin}</strong> in ${exam} (pass minimum). ${reason}`
             };
         }
 
         return {
             status: 'normal',
             need: targetNeed,
-            resultText: `Need ${targetNeed} in ESE`,
+            resultText: `Need ${targetNeed} in ${exam}`,
             resultColor: 'text-amber-600 dark:text-amber-400',
-            summary: `Need <strong>${targetNeed}</strong> in ESE for ${grade} grade.`
+            summary: `Need <strong>${targetNeed}</strong> in ${exam} for ${grade} grade.`
         };
     },
 
@@ -237,7 +238,7 @@ const EseCalculator = {
         const fields = rules.cieFields(category);
         const cieMax = rules.cieMax[category] || 0;
         const eseMax = this.getEseMax(category);
-        const subtitle = `${course.c} ${course.c === 1 ? 'Credit' : 'Credits'} • CIE: ${cieMax} + ESE: ${eseMax}`;
+        const subtitle = `${course.c} ${course.c === 1 ? 'Credit' : 'Credits'} • CIE: ${cieMax} + ${rules.eseName[category]}: ${eseMax}`;
 
         const fieldsHTML = `
             <div class="grid grid-cols-2 gap-2.5">

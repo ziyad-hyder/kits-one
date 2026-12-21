@@ -11,6 +11,15 @@ KITS One is a complete academic companion designed to take the guesswork out of 
 ***KITS One doesn't track your attendance - it helps you understand and plan it.***
 
 
+## What's New in v4.0.1
+
+- **P grade corrected:** P now counts as 4 grade points in URR24-R25, as per rule 12.4 (URR26 stays at 5). If you have a P grade, your SGPA will show slightly lower than before.
+- **ESE Planner includes the pass minimum:** You need at least 40/100 (URR24-R25) or 24/60 (URR26) in the ESE to pass, so targets never go below that.
+- **More accurate Bunk Buffer:** Skipped classes now count as held too, so the number of safe bunks is exact.
+- **Better UMS autofill:** R25 course codes now match. Each new paste replaces your old attendance.
+- **Offline image export:** Export as Image now works without internet.
+
+
 ## What's New in v4.0.0
 
 - **Two regulations, one app:** URR26 and URR24-R25 are both supported. Pick your regulation from the selector at the top - the calculator, attendance table, and ESE planner all update instantly.

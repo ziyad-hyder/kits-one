@@ -41,6 +41,18 @@ test('ESE result wording above the minimum, at the limit and beyond it', () => {
     assert.equal(r26.evaluateTarget('theory', 30.3, 8).need, 40);
 });
 
+test('separate labs: 60 internal + 40 external in URR24-R25, 40 + 60 in URR26', () => {
+    assert.equal(r24.getTotalMarks('lab'), 100);
+    assert.equal(r24.getEseMax('lab'), 40);
+    assert.deepEqual(plain(r24.getRules().cieFields('lab').map(f => f.id)), ['labint']);
+    assert.equal(r24.getRules().computeCIE('lab', { labint: 50 }), 50);
+    assert.equal(r24.evaluateTarget('lab', 55, 10).resultText, 'Need 35 in Lab External');
+    assert.equal(r24.evaluateTarget('lab', 45, 10).resultText, 'Needs 45 in Lab External (not possible)');
+    assert.equal(r24.evaluateTarget('lab', 50, 6).resultText, 'Need 16 in Lab External (pass minimum)');
+    assert.equal(r26.getTotalMarks('lab'), 100);
+    assert.equal(r26.evaluateTarget('lab', 30, 8).resultText, 'Need 40 in ESE');
+});
+
 const saved = o => JSON.stringify(o);
 
 test('old saved ESE data loads only in the regulation it fits', () => {

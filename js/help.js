@@ -123,7 +123,7 @@ const HelpSystem = {
                     icon: '2',
                     text: 'Enter your marks for each subject:',
                     subItems: [
-                        '<strong>URR24-R25</strong>: CIE Total from the UMS "Total (out of 150)" column. Labs also need Lab Internal and your expected Lab External.',
+                        '<strong>URR24-R25</strong>: CIE Total from the UMS "Total (out of 150)" column. Labs only need the Lab Internal (out of 60).',
                         '<strong>URR26</strong>: MSE-I, MSE-II and Teacher\'s Assessment. Labs need the Lab CIE.'
                     ]
                 },
@@ -140,7 +140,7 @@ const HelpSystem = {
                     ]
                 }
             ],
-            tip: 'The ESE is out of 100 in URR24-R25 (40 to pass) and out of 60 in URR26 (24 to pass). If you need more than the maximum, that grade is out of reach. Focus on maximizing your Internal Marks (CIE) to lower your ESE burden!'
+            tip: 'The ESE is out of 100 in URR24-R25 (40 to pass; labs: external out of 40, 16 to pass) and out of 60 in URR26 (24 to pass). If you need more than the maximum, that grade is out of reach. Focus on maximizing your Internal Marks (CIE) to lower your ESE burden!'
         },
         'tab-mse2': {
             title: 'How to use MSE-II Planner',
