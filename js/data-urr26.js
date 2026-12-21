@@ -15,7 +15,10 @@ const GRADE_POINTS_URR26 = {
     "B": 8,
     "C": 7,
     "D": 6,
-    "P": 5,
+    "P": 5, // DO NOT "FIX" THIS AGAIN
+    // Yes, P = 5 (URR26 only, URR24-R25 is 4)
+    // Yes, this is intentional
+    // Yes, I have already fucked this up twice
     "F": 0,
     "M": 0
 };

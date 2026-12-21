@@ -5,16 +5,19 @@
  */
 
 const EseCalculator = {
-    // Grade thresholds: grade point → minimum percentage required
-    gradeThresholds: [
-        { value: 10, label: "10 (S)", minPercent: 90 },
-        { value: 9, label: "9 (A)", minPercent: 80 },
-        { value: 8, label: "8 (B)", minPercent: 70 },
-        { value: 7, label: "7 (C)", minPercent: 60 },
-        { value: 6, label: "6 (D)", minPercent: 50 },
-        { value: 5, label: "5 (P)", minPercent: 40 },
-        { value: 0, label: "0 (F)", minPercent: 0 }
-    ],
+    // Minimum percentage of total marks required for each grade (same in all regulations)
+    gradeMinPercent: { S: 90, A: 80, B: 70, C: 60, D: 50, P: 40, F: 0 },
+
+    /**
+     * Grade options for the active regulation. Grade points come from its
+     * GRADE_POINTS because they differ (P = 4 in URR24-R25, P = 5 in URR26).
+     */
+    getGradeThresholds() {
+        return Object.entries(this.gradeMinPercent).map(([grade, minPercent]) => {
+            const value = window.GRADE_POINTS[grade];
+            return { grade, value, label: `${value} (${grade})`, minPercent };
+        });
+    },
 
     /**
      * Regulation-specific ESE composition. Category logic itself (which
@@ -25,6 +28,7 @@ const EseCalculator = {
         'URR24-R25': {
             totals: { theory: 250, lab: 350 },
             cieMax: { theory: 150, lab: 250 }, // 150 CIE + 60 labint + 40 labext
+            eseMin: { theory: 40, lab: 40 }, // Pass minimum: 40% of the ESE
             cieFields(category) {
                 const fields = [{ id: 'cie', label: 'CIE Total', max: 150 }];
                 if (category === 'lab') {
@@ -42,6 +46,7 @@ const EseCalculator = {
         'URR26': {
             totals: { theory: 100, lab: 100 },
             cieMax: { theory: 40, lab: 40 }, // (0.7*30 + 0.3*30) + 10 = 40, not 30+30+10=70
+            eseMin: { theory: 24, lab: 24 }, // Pass minimum: 40% of the ESE
             cieFields(category) {
                 if (category === 'lab') {
                     return [{ id: 'cie', label: 'Lab CIE', max: 40 }];
@@ -105,9 +110,63 @@ const EseCalculator = {
      * Calculates minimum total marks needed for a desired grade point.
      */
     calculateRequiredMarks(totalMarks, desiredGradePoint) {
-        const grade = this.gradeThresholds.find(g => g.value === desiredGradePoint);
+        const grade = this.getGradeThresholds().find(g => g.value === desiredGradePoint);
         if (!grade || grade.value === 0) return 9999;
-        return Math.floor((grade.minPercent / 100.0) * totalMarks);
+        return Math.ceil((grade.minPercent * totalMarks) / 100 - 1e-9);
+    },
+
+    /**
+     * Works out the ESE marks needed for a grade, including the ESE pass minimum.
+     * @returns {Object} { status, need, resultText, resultColor, summary }
+     */
+    evaluateTarget(category, currentMarks, desiredGP) {
+        if (desiredGP === 0) {
+            return {
+                status: 'fail',
+                need: null,
+                resultText: 'F Grade selected',
+                resultColor: 'theme-muted',
+                summary: 'F Grade selected - no ESE target.'
+            };
+        }
+
+        const { grade } = this.getGradeThresholds().find(g => g.value === desiredGP);
+        const eseMax = this.getEseMax(category);
+        const eseMin = this.getRules().eseMin[category];
+        const requiredTotal = this.calculateRequiredMarks(this.getTotalMarks(category), desiredGP);
+        // Round up: ESE marks are whole numbers. EPS absorbs floating-point noise in the CIE.
+        const targetNeed = Math.ceil(requiredTotal - currentMarks - 1e-9);
+
+        if (targetNeed > eseMax) {
+            return {
+                status: 'impossible',
+                need: targetNeed,
+                resultText: `Needs ${targetNeed} in ESE (not possible)`,
+                resultColor: 'text-rose-600 dark:text-rose-400',
+                summary: `${grade} grade not possible (needs ${targetNeed} in ESE).`
+            };
+        }
+
+        if (targetNeed < eseMin) {
+            const reason = targetNeed <= 0
+                ? `CIE already covers the ${grade} target.`
+                : `The ${grade} target alone needs ${targetNeed}.`;
+            return {
+                status: 'minimum',
+                need: eseMin,
+                resultText: `Need ${eseMin} in ESE (pass minimum)`,
+                resultColor: 'text-emerald-600 dark:text-emerald-400',
+                summary: `Need <strong>${eseMin}</strong> in ESE (pass minimum). ${reason}`
+            };
+        }
+
+        return {
+            status: 'normal',
+            need: targetNeed,
+            resultText: `Need ${targetNeed} in ESE`,
+            resultColor: 'text-amber-600 dark:text-amber-400',
+            summary: `Need <strong>${targetNeed}</strong> in ESE for ${grade} grade.`
+        };
     },
 
     /**
@@ -228,7 +287,7 @@ const EseCalculator = {
      * Creates a grade select dropdown HTML.
      */
     gradeSelect(id, label) {
-        const options = this.gradeThresholds.map(gp =>
+        const options = this.getGradeThresholds().map(gp =>
             `<option value="${gp.value}" ${gp.value === 10 ? 'selected' : ''}>${gp.label}</option>`
         ).join('');
 
@@ -256,8 +315,7 @@ const EseCalculator = {
         }
 
         const courses = COURSE_DATA[branch][sem];
-        const allGrades = [];
-        const allCredits = [];
+        const grades = [];
         const summaryItems = [];
 
         courses.forEach((course, index) => {
@@ -267,13 +325,11 @@ const EseCalculator = {
             const gpSelect = document.getElementById(`${subId}_gp`);
             const desiredGP = gpSelect ? parseInt(gpSelect.value) : 10;
 
-            allGrades.push(desiredGP);
-            allCredits.push(course.c);
+            const entry = { credits: course.c, gradePoint: desiredGP };
+            grades.push(entry);
 
             if (category !== 'credit') {
                 const rules = this.getRules();
-                const totalMarks = this.getTotalMarks(category);
-                const eseMax = this.getEseMax(category);
                 const resultEl = document.getElementById(`${subId}_result`);
 
                 const fieldValues = {};
@@ -282,62 +338,34 @@ const EseCalculator = {
                     fieldValues[f.id] = Math.min(Math.max(raw, 0), f.max);
                 });
 
-                const EPS = 1e-9;
-                const currentMarks = rules.computeCIE(category, fieldValues);
-                const requiredTotal = this.calculateRequiredMarks(totalMarks, desiredGP);
-                const eseNeeded = requiredTotal - currentMarks;
-                const eseNeededDisplay = Math.ceil(eseNeeded - EPS);
-                const surplusDisplay = Math.max(0, Math.ceil(Math.abs(eseNeeded) - EPS));
-
-                let resultText = '';
-                let resultColor = '';
-                let summaryText = '';
-
-                if (desiredGP === 0) {
-                    resultText = 'F Grade selected';
-                    resultColor = 'theme-muted';
-                    summaryText = `<span>${course.n}:</span> F Grade selected - no ESE target.`;
-                } else if (eseNeeded <= EPS) {
-                    resultText = `Target already achieved (surplus: ${surplusDisplay})`;
-                    resultColor = 'text-emerald-600 dark:text-emerald-400';
-                    summaryText = `<span>${course.n}:</span> Already achieved ${desiredGP} GP target.`;
-                } else if (eseNeededDisplay > eseMax) {
-                    resultText = `Needs ${eseNeededDisplay} in ESE (not possible)`;
-                    resultColor = 'text-rose-600 dark:text-rose-400';
-                    summaryText = `<span>${course.n}:</span> ${desiredGP} GP not possible (needs ${eseNeededDisplay} in ESE).`;
-                    allGrades[allGrades.length - 1] = 0; // Override to F for SGPA calc
-                } else {
-                    resultText = `Need ${eseNeededDisplay} in ESE`;
-                    resultColor = 'text-amber-600 dark:text-amber-400';
-                    summaryText = `<span>${course.n}:</span> Need <strong>${eseNeededDisplay}</strong> in ESE for ${desiredGP} GP.`;
-                }
+                const outcome = this.evaluateTarget(category, rules.computeCIE(category, fieldValues), desiredGP);
+                if (outcome.status === 'impossible') entry.gradePoint = 0; // Counts as F in the SGPA
 
                 if (resultEl) {
-                    resultEl.textContent = resultText;
-                    resultEl.className = `mt-2.5 text-center text-xs font-medium min-h-[24px] ${resultColor}`;
+                    resultEl.textContent = outcome.resultText;
+                    resultEl.className = `mt-2.5 text-center text-xs font-medium min-h-[24px] ${outcome.resultColor}`;
                 }
-                summaryItems.push(summaryText);
+                summaryItems.push(`<span>${course.n}:</span> ${outcome.summary}`);
             }
         });
 
-        // Calculate estimated SGPA
-        let totalPoints = 0;
-        let totalCredits = 0;
-        for (let i = 0; i < allGrades.length; i++) {
-            if (allCredits[i] > 0) {
-                totalPoints += allGrades[i] * allCredits[i];
-                totalCredits += allCredits[i];
-            }
-        }
-        const sgpa = totalCredits === 0 ? 0 : (totalPoints / totalCredits);
+        // Estimated SGPA: same rule as the SGPA tab, F credits are excluded
+        const { sgpa, clearedCredits, totalRegisteredCredits } = Calculator.calculateSGPA(grades);
+        const excludedCredits = parseFloat((totalRegisteredCredits - clearedCredits).toFixed(1));
 
         // Update results UI
         const sgpaDisplay = document.getElementById('ese-sgpa-display');
+        const sgpaNote = document.getElementById('ese-sgpa-note');
         const summaryList = document.getElementById('ese-summary');
         const resultsSection = document.getElementById('ese-results');
         const eseHero = document.getElementById('ese-hero-card');
 
         if (sgpaDisplay) sgpaDisplay.textContent = sgpa.toFixed(2);
+        if (sgpaNote) {
+            sgpaNote.textContent = excludedCredits > 0
+                ? `${excludedCredits} of ${totalRegisteredCredits} credits excluded (F or not possible)`
+                : '';
+        }
         if (summaryList) summaryList.innerHTML = summaryItems.map(s => `<li class="theme-muted text-xs leading-relaxed">${s}</li>`).join('');
         if (eseHero) eseHero.classList.add('has-result');
         if (resultsSection) {
@@ -376,24 +404,52 @@ const EseCalculator = {
                 });
             }
         });
-        Store.set(`ese_${branch}_${sem}`, JSON.stringify(data));
+        Store.set(this.storageKey(branch, sem), JSON.stringify(data));
+    },
+
+    storageKey(branch, sem) {
+        return `ese_${currentRegulation}_${branch}_${sem}`;
+    },
+
+    /**
+     * Reads saved ESE inputs for the active regulation. Data saved before keys
+     * were split by regulation is used only if its fields fit this regulation.
+     */
+    readSaved(branch, sem) {
+        const parse = raw => {
+            try {
+                const data = JSON.parse(raw);
+                return data && typeof data === 'object' ? data : null;
+            } catch (e) {
+                return null; // Ignore corrupted data
+            }
+        };
+
+        let data = parse(Store.get(this.storageKey(branch, sem)));
+        if (!data) {
+            const old = parse(Store.get(`ese_${branch}_${sem}`));
+            const isUrr26 = old && Object.keys(old).some(id => id.endsWith('_mse1'));
+            if (old && isUrr26 === (currentRegulation === 'URR26')) data = old;
+        }
+        if (!data) return {};
+
+        // URR24-R25 used to store P as 5; it is 4
+        if (currentRegulation === 'URR24-R25') {
+            Object.keys(data).forEach(id => {
+                if (id.endsWith('_gp') && data[id] === '5') data[id] = '4';
+            });
+        }
+        return data;
     },
 
     /**
      * Restores saved ESE input values from localStorage.
      */
     restoreInputs(branch, sem) {
-        const saved = Store.get(`ese_${branch}_${sem}`);
-        if (!saved) return;
-        try {
-            const data = JSON.parse(saved);
-            Object.entries(data).forEach(([id, value]) => {
-                const el = document.getElementById(id);
-                if (el) el.value = value;
-            });
-        } catch (e) {
-            // Ignore corrupted data
-        }
+        Object.entries(this.readSaved(branch, sem)).forEach(([id, value]) => {
+            const el = document.getElementById(id);
+            if (el) el.value = value;
+        });
     },
 
     /**
@@ -413,15 +469,7 @@ const EseCalculator = {
             return;
         }
 
-        let eseData = {};
-        const savedEse = Store.get(`ese_${branch}_${sem}`);
-        if (savedEse) {
-            try {
-                eseData = JSON.parse(savedEse);
-            } catch (e) {
-                // Ignore corrupted data
-            }
-        }
+        const eseData = this.readSaved(branch, sem);
 
         const courseData = window.COURSE_DATA || (window.REGULATIONS && window.REGULATIONS[currentRegulation] ? window.REGULATIONS[currentRegulation].COURSE_DATA : {});
         const courses = courseData[branch]?.[sem];

@@ -92,7 +92,7 @@
           "name": "How is SGPA calculated at KITSW, and why are F-grade credits excluded?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Grade point scale: S = 10, A = 9, B = 8, C = 7, D = 6, P = 5, F = 0. SGPA = sum(Credits × Grade Point) ÷ sum(Cleared Credits). F = 0 GP, so an F subject drops out of both the numerator and denominator — it doesn't drag your GPA down, it just doesn't count at all, per URR-24 rule 12.11. Worked example: 3-credit A (9) + 3-credit B (8) + 3-credit F (0) → SGPA = (3×9 + 3×8) / (3+3) = 8.50. Cleared Credits: 6 / 9."
+            "text": "Grade point scale: S = 10, A = 9, B = 8, C = 7, D = 6, P = 4 (URR24-R25) or 5 (URR26), F = 0. SGPA = sum(Credits × Grade Point) ÷ sum(Cleared Credits). F = 0 GP, so an F subject drops out of both the numerator and denominator — it doesn't drag your GPA down, it just doesn't count at all, per URR-24 rule 12.11. Worked example: 3-credit A (9) + 3-credit B (8) + 3-credit F (0) → SGPA = (3×9 + 3×8) / (3+3) = 8.50. Cleared Credits: 6 / 9."
           }
         },
         {
@@ -100,7 +100,7 @@
           "name": "How many classes can I bunk and stay above 75%?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "If you are above 75%: Bunks available = floor(0.25 × Held − Absent). Example: 100 held, 18 absent → floor(25 − 18) = 7 bunks left. If you have already slipped below 75%: Classes needed = ceil(Absent ÷ 0.25 − Held). Example: 100 held, 30 absent → ceil(120 − 100) = 20 straight classes to recover. Tip: Paste your UMS Attendance Report into the autofill box — it fills Held and Absent for every subject automatically instead of typing each one."
+            "text": "If you are above 75%: Bunks available = floor((Held − 4 × Absent) ÷ 3). Each class you skip also counts as held. Example: 100 held, 18 absent → floor(28 ÷ 3) = 9 bunks left. If you have already slipped below 75%: Classes needed = ceil(Absent ÷ 0.25 − Held). Example: 100 held, 30 absent → ceil(120 − 100) = 20 straight classes to recover. Tip: Paste your UMS Attendance Report into the autofill box — it fills Held and Absent for every subject automatically instead of typing each one."
           }
         },
         {
@@ -412,6 +412,7 @@
                         <p class="hero-result-title text-xs font-medium uppercase tracking-wider mb-1 theme-muted">
                             Estimated SGPA</p>
                         <h2 id="ese-sgpa-display" class="hero-result-value text-4xl md:text-5xl font-semibold">0.00</h2>
+                        <p id="ese-sgpa-note" class="hero-result-sub text-xs theme-muted mt-1 empty:hidden"></p>
                     </div>
                     <div class="theme-card p-4 rounded-xl border theme-border">
                         <h4 class="text-xs font-medium theme-muted uppercase tracking-wider mb-2">Target Summary</h4>
@@ -553,7 +554,7 @@
                         <div class="help-step-content">
                             <p><strong>Grade point scale</strong></p>
                             <ul class="help-sub-items">
-                                <li>S = 10 &nbsp;·&nbsp; A = 9 &nbsp;·&nbsp; B = 8 &nbsp;·&nbsp; C = 7 &nbsp;·&nbsp; D = 6 &nbsp;·&nbsp; P = 5 &nbsp;·&nbsp; F = 0</li>
+                                <li>S = 10 &nbsp;·&nbsp; A = 9 &nbsp;·&nbsp; B = 8 &nbsp;·&nbsp; C = 7 &nbsp;·&nbsp; D = 6 &nbsp;·&nbsp; P = 4 (URR24-R25) or 5 (URR26) &nbsp;·&nbsp; F = 0</li>
                             </ul>
                         </div>
                     </div>
@@ -591,8 +592,8 @@
                         <span class="help-step-icon">≥0</span>
                         <div class="help-step-content">
                             <p><strong>If you're above 75%</strong></p>
-                            <p class="help-step-tip">Bunks available = floor(0.25 × Held − Absent)<br>
-                            100 held, 18 absent → floor(25 − 18) = <strong>7 bunks left.</strong></p>
+                            <p class="help-step-tip">Bunks available = floor((Held − 4 × Absent) ÷ 3)<br>
+                            100 held, 18 absent → floor(28 ÷ 3) = <strong>9 bunks left.</strong> Each class you skip also counts as held.</p>
                         </div>
                     </div>
                     <div class="help-step">

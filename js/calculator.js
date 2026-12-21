@@ -60,7 +60,8 @@ const Calculator = {
         const requiredPoints = (targetCGPA * totalCredits) - (currentCGPA * currentCredits);
         const requiredSGPA = requiredPoints / nextSemCredits;
 
-        if (requiredSGPA > 10) return "Impossible (>10)";
+        // Tolerance: a requirement of exactly 10 can come out as 10.000000000000002
+        if (requiredSGPA > 10 + 1e-9) return "Impossible (>10)";
         if (requiredSGPA < 0) return "Already Achieved";
 
         return parseFloat(requiredSGPA.toFixed(2));

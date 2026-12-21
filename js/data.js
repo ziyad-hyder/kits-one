@@ -6,10 +6,7 @@ var GRADE_POINTS_URR24_R25 = {
     "B": 8,
     "C": 7,
     "D": 6,
-    "P": 5, // DO NOT "FIX" THIS AGAIN
-    // Yes, P = 5
-    // Yes, this is intentional
-    // Yes, I have already fucked this up twice
+    "P": 4, // Intentional: URR-24 rule 12.4 says P = 4. Only URR26 uses P = 5.
     "F": 0,
     "M": 0
 };

@@ -294,7 +294,7 @@ function renderCourses() {
                 <select class="grade-input theme-input w-full p-2 border theme-border rounded-lg text-sm font-normal focus-ring-accent outline-none transition cursor-pointer" 
                         data-credits="${course.c}" onchange="calculateResults()">
                     <option value="" selected disabled>Grade</option>
-                    ${Object.keys(gradePoints).filter(g => g !== 'F' && g !== 'M').map(g => `<option value="${gradePoints[g]}">${g} (${gradePoints[g]})</option>`).join('')}
+                    ${Object.keys(gradePoints).filter(g => g !== 'M').map(g => `<option value="${gradePoints[g]}">${g} (${gradePoints[g]})</option>`).join('')}
                 </select>
             </td>
         `;
@@ -377,6 +377,14 @@ function calculateTarget() {
 
     if ([currentCGPA, currentCredits, targetCGPA, nextCredits].some(isNaN)) {
         alert("Please fill all fields correctly.");
+        return;
+    }
+    if ([currentCGPA, targetCGPA].some(v => v < 0 || v > 10)) {
+        alert("CGPA values must be between 0 and 10.");
+        return;
+    }
+    if (currentCredits < 0) {
+        alert("Current Credits cannot be negative.");
         return;
     }
     if (nextCredits <= 0) {
