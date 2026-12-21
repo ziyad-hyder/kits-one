@@ -510,14 +510,6 @@ input[type=number] {
     border-radius: 4px;
 }
 
-.help-step-no-icon {
-    padding-left: 0.25rem;
-}
-
-.help-step-no-icon .help-step-content {
-    padding-left: 0;
-}
-
 .help-step-content {
     flex: 1;
     font-size: 0.875rem;
@@ -527,6 +519,11 @@ input[type=number] {
 
 .help-step-content p {
     margin: 0;
+}
+
+/* Same height as the icon, so the first line sits level with it */
+.help-step-content > p:first-child:not(.help-step-tip) {
+    line-height: 1.5rem;
 }
 
 .help-step-tip {
@@ -547,14 +544,11 @@ input[type=number] {
 .help-sub-items li {
     font-size: 0.8125rem;
     color: var(--muted);
-    padding-left: 0.5rem;
 }
 
 .help-tip-box {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.5rem;
-    padding: 0.75rem 1rem;
+    padding: 0.75rem;
+    line-height: 1.5;
     background-color: var(--row-hover-bg);
     border: 1px solid var(--border);
     border-radius: 8px;

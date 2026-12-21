@@ -1,7 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
     content: ["./*.html", "./js/**/*.js"],
-    darkMode: 'class',
+    darkMode: ['class', '.dark-mode'], // the app toggles .dark-mode on <body>
     theme: {
         extend: {
             fontFamily: {

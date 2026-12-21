@@ -1,4 +1,5 @@
-const CACHE_NAME = "kits-one-v4.0.1-__BUILD_ID__"; 
+const CACHE_PREFIX = "kits-one-";
+const CACHE_NAME = CACHE_PREFIX + "v4.0.1-__BUILD_ID__"; 
 
 const APP_SHELL = [
   "./",
@@ -13,6 +14,7 @@ const APP_SHELL = [
   "./js/gestures.js",
   "./js/help.js",
   "./js/mse2-planner.js",
+  "./assets/vendor/html2canvas.min.js",
   "./site.webmanifest",
   "./manifest.json",
   "./favicon.ico",
@@ -28,7 +30,10 @@ const APP_SHELL = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL))
+    // "reload" skips the HTTP cache, so a new version never stores old files
+    caches.open(CACHE_NAME).then((cache) =>
+      cache.addAll(APP_SHELL.map((url) => new Request(url, { cache: "reload" })))
+    )
   );
   self.skipWaiting();
 });
@@ -36,7 +41,8 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      // Other projects on this domain share the same cache storage: only remove our own
+      Promise.all(keys.filter((k) => k.startsWith(CACHE_PREFIX) && k !== CACHE_NAME).map((k) => caches.delete(k)))
     )
   );
   self.clients.claim();

@@ -24,14 +24,22 @@ jobs:
           node-version: 20
 
       - run: npm ci
+      - run: npm test
       - run: npm run build   # tailwindcss -> css/output.css
 
       - name: Stamp unique cache version into service worker
         run: sed -i "s/__BUILD_ID__/${{ github.sha }}/" sw.js
 
+      - name: Collect site files
+        run: |
+          mkdir -p _site/css
+          cp index.html sw.js manifest.json site.webmanifest favicon.ico robots.txt sitemap.xml _site/
+          cp css/output.css _site/css/
+          cp -r js assets PDFs _site/
+
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
 
   deploy:
     needs: build

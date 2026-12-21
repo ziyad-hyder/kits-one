@@ -509,6 +509,12 @@ const EseCalculator = {
         
         if (exportBtn) exportBtn.style.display = 'none';
 
+        // html2canvas measures text baselines with a temporary <img>. Tailwind makes
+        // images display:block, which would draw all text too low.
+        const baselineFix = document.createElement('style');
+        baselineFix.textContent = 'img { display: inline !important; }';
+        document.head.appendChild(baselineFix);
+
         targetDiv.style.padding = '8px';
         targetDiv.style.background = getComputedStyle(document.body).backgroundColor;
 
@@ -517,6 +523,7 @@ const EseCalculator = {
             backgroundColor: getComputedStyle(document.body).backgroundColor,
             useCORS: true
         }).then(canvas => {
+            baselineFix.remove();
             targetDiv.style.padding = '';
             targetDiv.style.background = '';
             if (exportBtn) exportBtn.style.display = originalBtnDisplay;
@@ -531,6 +538,7 @@ const EseCalculator = {
             trackEvent('export_image', { source: 'ese_planner' });
         }).catch(err => {
             console.error("Export Error:", err);
+            baselineFix.remove();
             targetDiv.style.padding = '';
             targetDiv.style.background = '';
             if (exportBtn) exportBtn.style.display = originalBtnDisplay;
