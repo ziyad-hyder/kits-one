@@ -13,6 +13,7 @@
         --muted: #56717B;
         --muted-light: #8DA7B0;
         --input-bg: #FFFFFF;
+        --input-border: #D6DCDD;
         --input-text: #374C53;
         --placeholder: #8DA7B0;
         --accent: #4C8C90;
@@ -31,32 +32,38 @@
         --result-text: #56717B;
     }
 
+    /* Dark layers get lighter as they come forward: page < panel < card.
+       Inputs use the page colour so they look sunken into the card. */
     .dark-mode {
+        color-scheme: dark;
         --bg: #10202A;
         --surface: #17303B;
-        --card: #17303B;
-        --border: #244552;
+        --card: #1E3B48;
+        --border: #2C5060;
         --text: #EAEFF1;
         --heading: #EAEFF1;
-        --muted: #86A6B1;
-        --muted-light: #7E9FA9;
-        --input-bg: #17303B;
-        --input-text: #C4D5DA;
-        --placeholder: #5F8695;
-        --accent: #5CA3A6;
-        --coral: #C9827D;
-        --coral-text: #3A1F1D;
-        --coral-muted: #4A2A28;
-        --btn-primary-bg: #EAEFF1;
+        --muted: #9AB6C0;
+        --muted-light: #9AB6C0;
+        --input-bg: #10202A;
+        --input-border: #6690A2;
+        --input-text: #DCE7EA;
+        --placeholder: #7F9FAB;
+        --accent: #6DB5B8;
+        --btn-primary-bg: #6DB5B8;
         --btn-primary-text: #10202A;
-        --btn-primary-hover: #D7DEE1;
-        --pill-bg: #1E3A47;
+        --btn-primary-hover: #82C4C7;
+        --pill-bg: #264756;
         --pill-text: #EAEFF1;
-        --pill-hover: #264858;
-        --table-border: #244552;
-        --row-hover-bg: #1C3642;
-        --result-bg: #17303B;
-        --result-text: #86A6B1;
+        --pill-hover: #305667;
+        --table-border: #2C5060;
+        --row-hover-bg: #264756;
+        --result-bg: #1E3B48;
+        --result-text: #9AB6C0;
+    }
+
+    /* Page scrollbar follows the theme too */
+    :root:has(body.dark-mode) {
+        color-scheme: dark;
     }
 
     body {
@@ -108,7 +115,7 @@
 
     .theme-input {
         background-color: var(--input-bg) !important;
-        border-color: var(--border) !important;
+        border-color: var(--input-border) !important;
         color: var(--input-text) !important;
     }
 
@@ -211,6 +218,27 @@
     .hero-result-card.has-result .hero-result-sub {
         color: var(--coral-muted) !important;
         opacity: 0.85;
+    }
+
+    .dark-mode .text-rose-500 {
+        color: #FB8A9B;
+    }
+
+    /* Dark mode: coral outline and number instead of a bright filled block */
+    .dark-mode .hero-result-card.has-result {
+        background-color: var(--card) !important;
+        border-color: var(--coral) !important;
+        color: var(--text) !important;
+    }
+
+    .dark-mode .hero-result-card.has-result .hero-result-title,
+    .dark-mode .hero-result-card.has-result .hero-result-sub {
+        color: var(--muted) !important;
+        opacity: 1;
+    }
+
+    .dark-mode .hero-result-card.has-result .hero-result-value {
+        color: #E8A9A4 !important;
     }
 
     .hero-result-card.has-result-teal {
@@ -412,9 +440,9 @@ td {
     border-color: #E2B5B5 !important;
 }
 .dark-mode .att-absent-input {
-    color: #F47C7C !important;
+    color: #F59A9A !important;
     background-color: var(--input-bg) !important;
-    border-color: #4C2626 !important;
+    border-color: #C46A6A !important;
 }
 
 /* UMS error highlight */
@@ -422,7 +450,8 @@ td {
     border-color: #A32828 !important;
 }
 .dark-mode .ums-error {
-    border-color: #F47C7C !important;
+    border-color: #FF8A8A !important;
+    box-shadow: 0 0 0 1px #FF8A8A;
 }
 
 /* Number input spinner removal */
